@@ -113,3 +113,14 @@ ol {
     scroll-padding-top: 132px;
   }
 }
+
+/* Новорічна тема */
+[data-theme="newyear"] {
+  display: contents;
+  --color-green: #004d36;
+  --color-green-dark: #00281d;
+  --color-gold: #cfa84e;
+  --color-gold-light: #ecd9a3;
+  --color-cream: #faf3e3;
+  --color-border: #e6d6c0;
+}

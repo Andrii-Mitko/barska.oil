@@ -1,22 +1,26 @@
 import Image from "next/image";
+import { isNewYear } from "@/lib/season";
 import styles from "./HeroSection.module.css";
 
 export default function HeroSection() {
   return (
     <section className={styles.hero}>
       <div className={styles.content}>
-        <span className={styles.stamp}>Власне виробництво · Бар</span>
+        <span className={styles.stamp}>
+          {isNewYear ? "З Новим роком! · Бар" : "Власне виробництво · Бар"}
+        </span>
 
         <h1 className={styles.title}>Барська Олія</h1>
 
         <p className={styles.subtitle}>
-          Соняшникова та ріпакова олія власного виробництва — пресуємо в місті
-          Бар на Вінниччині, без ГМО, за стандартом ДСТУ.
+          {isNewYear
+            ? "Натуральна соняшникова та ріпакова олія власного виробництва — для святкового столу та щоденної кухні. Тепла, затишку й смачних свят!"
+            : "Соняшникова та ріпакова олія власного виробництва — пресуємо в місті Бар на Вінниччині, без ГМО, за стандартом ДСТУ."}
         </p>
 
         <div className={styles.actions}>
           <a className={styles.primaryButton} href="/catalog">
-            Переглянути каталог
+            {isNewYear ? "Обрати олію до свята" : "Переглянути каталог"}
           </a>
           <a className={styles.secondaryButton} href="#about">
             Про нас

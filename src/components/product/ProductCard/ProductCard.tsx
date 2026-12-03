@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 
 import type { IProduct } from "@/types/product";
+import { isNewYear } from "@/lib/season";
 
 import styles from "./ProductCard.module.css";
 
@@ -21,6 +22,11 @@ export default function ProductCard({ product }: ProductCardProps) {
         <span className={styles.volumeSeal}>
           {formatVolume(product.volumeMl)}
         </span>
+
+        {/* Позначка лише для товарів у наявності */}
+        {isNewYear && product.inStock && (
+          <span className={styles.festiveTag}>🎄 До свят</span>
+        )}
 
         {product.images[0] ? (
           <Image

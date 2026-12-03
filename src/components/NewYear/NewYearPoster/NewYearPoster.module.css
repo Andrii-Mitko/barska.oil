@@ -1,0 +1,36 @@
+.poster {
+  padding-top: 24px;
+  padding-bottom: 24px;
+  background-color: var(--color-green-dark);
+}
+
+.wrap {
+  display: flex;
+  justify-content: center;
+}
+
+/* Тонка золота рамка навколо постера */
+.frame {
+  width: 100%;
+  max-width: 960px;
+  padding: 6px;
+  border: 1px solid var(--color-gold);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 35%);
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (min-width: 768px) {
+  .poster {
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  .frame {
+    padding: 10px;
+  }
+}
