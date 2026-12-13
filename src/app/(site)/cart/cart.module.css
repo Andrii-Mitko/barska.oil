@@ -176,3 +176,66 @@
   color: var(--color-muted);
   text-decoration: line-through;
 }
+
+/* Товар, якого вже немає в наявності */
+.itemUnavailable {
+  border: 1px solid #a33229;
+  background-color: #fdf3f2;
+}
+
+.unavailableBadge {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #a33229;
+}
+
+/* Помилка відправки заявки */
+.formError {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid #a33229;
+  background-color: #fdf3f2;
+  color: #a33229;
+}
+
+.formErrorTitle {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.formErrorText {
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.formErrorList {
+  padding: 0 0 0 20px;
+  font-size: 14px;
+  color: var(--color-text);
+  list-style-type: disc;
+}
+
+.formErrorAction {
+  align-self: flex-start;
+  padding: 8px 14px;
+  border: 1px solid #a33229;
+  background-color: var(--color-white);
+  color: #a33229;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.formErrorAction:hover {
+  background-color: #a33229;
+  color: var(--color-white);
+}
+
+.callLink {
+  color: var(--color-green);
+  font-weight: 600;
+  white-space: nowrap;
+  border-bottom: 1px solid currentColor;
+}

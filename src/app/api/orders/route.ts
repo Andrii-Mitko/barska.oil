@@ -3,10 +3,11 @@ import { connectToDatabase } from "@/lib/db/mongodb";
 import { Order } from "@/models/Order";
 import { orderSchema } from "@/validations/order.schema";
 import { sendOrderNotification } from "@/lib/telegram/sendOrderNotification";
+import { priceOrderItems, OrderPricingError } from "@/services/orderPricing";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    const body: unknown = await request.json();
     const parsed = orderSchema.safeParse(body);
 
     if (!parsed.success) {
@@ -16,25 +17,38 @@ export async function POST(request: Request) {
       );
     }
 
-    const totalSum = parsed.data.items.reduce(
-      (sum, item) => sum + item.pricePerUnit * item.quantity,
-      0,
-    );
+    const { customerName, phone, deliveryAddress } = parsed.data;
 
     await connectToDatabase();
 
-    const order = await Order.create({ ...parsed.data, totalSum });
+    // Ціни, назви та наявність — тільки з бази
+    const { items, totalSum } = await priceOrderItems(parsed.data.items);
+
+    const order = await Order.create({
+      customerName,
+      phone,
+      deliveryAddress,
+      items,
+      totalSum,
+    });
 
     await sendOrderNotification({
-      customerName: parsed.data.customerName,
-      phone: parsed.data.phone,
-      deliveryAddress: parsed.data.deliveryAddress,
-      items: parsed.data.items,
+      customerName,
+      phone,
+      deliveryAddress,
+      items,
       totalSum,
     });
 
     return NextResponse.json({ order }, { status: 201 });
   } catch (error) {
+    if (error instanceof OrderPricingError) {
+      return NextResponse.json(
+        { error: error.message, unavailable: error.unavailable },
+        { status: 409 },
+      );
+    }
+
     console.error(error);
     return NextResponse.json(
       { error: "Помилка створення заявки" },

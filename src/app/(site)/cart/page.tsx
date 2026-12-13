@@ -12,9 +12,58 @@ import {
 import styles from "./cart.module.css";
 import BackButton from "@/components/ui/BackButton/BackButton";
 
+const SHOP_PHONE = "+380677407135";
+const SHOP_PHONE_LABEL = "+380 67 740 71 35";
+
+type SubmitError =
+  | { kind: "unavailable"; message: string; slugs: string[] }
+  | { kind: "validation" }
+  | { kind: "server" };
+
+interface UnavailableResponseItem {
+  productSlug: string;
+  productName: string;
+}
+
+// Безпечно дістаємо список недоступних товарів з відповіді сервера
+function readUnavailableSlugs(data: unknown): string[] {
+  if (typeof data !== "object" || data === null || !("unavailable" in data)) {
+    return [];
+  }
+
+  const { unavailable } = data;
+
+  if (!Array.isArray(unavailable)) {
+    return [];
+  }
+
+  return unavailable
+    .filter(
+      (item): item is UnavailableResponseItem =>
+        typeof item === "object" &&
+        item !== null &&
+        typeof (item as UnavailableResponseItem).productSlug === "string",
+    )
+    .map((item) => item.productSlug);
+}
+
+function readErrorMessage(data: unknown, fallback: string): string {
+  if (
+    typeof data === "object" &&
+    data !== null &&
+    "error" in data &&
+    typeof data.error === "string"
+  ) {
+    return data.error;
+  }
+
+  return fallback;
+}
+
 export default function CartPage() {
   const { items, updateQuantity, removeItem, totalSum, clearCart } = useCart();
   const [isSuccess, setIsSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState<SubmitError | null>(null);
 
   const {
     register,
@@ -24,7 +73,32 @@ export default function CartPage() {
     resolver: zodResolver(checkoutSchema),
   });
 
+  // Показуємо тільки ті недоступні товари, що ще лежать у кошику.
+  // Прибрав усі — помилка зникає сама.
+  const unavailableSlugs =
+    submitError?.kind === "unavailable"
+      ? submitError.slugs.filter((slug) =>
+          items.some((item) => item.productSlug === slug),
+        )
+      : [];
+
+  const unavailableItems = items.filter((item) =>
+    unavailableSlugs.includes(item.productSlug),
+  );
+
+  const visibleError =
+    submitError?.kind === "unavailable" && unavailableItems.length === 0
+      ? null
+      : submitError;
+
+  const removeUnavailable = () => {
+    unavailableItems.forEach((item) => removeItem(item.productSlug));
+    setSubmitError(null);
+  };
+
   const onSubmit = async (data: CheckoutInput) => {
+    setSubmitError(null);
+
     try {
       const response = await fetch("/api/orders", {
         method: "POST",
@@ -33,23 +107,41 @@ export default function CartPage() {
           ...data,
           items: items.map((item) => ({
             productSlug: item.productSlug,
-            productName: item.productName,
             quantity: item.quantity,
-            pricePerUnit: item.pricePerUnit,
-            unit: item.unit ?? "шт",
-            weightKg: item.weightKg,
           })),
         }),
       });
 
-      if (!response.ok) {
-        throw new Error("Помилка відправки заявки");
+      if (response.ok) {
+        setIsSuccess(true);
+        clearCart();
+        return;
       }
 
-      setIsSuccess(true);
-      clearCart();
+      const responseData: unknown = await response.json().catch(() => null);
+
+      if (response.status === 409) {
+        setSubmitError({
+          kind: "unavailable",
+          message: readErrorMessage(
+            responseData,
+            "Деяких товарів уже немає в наявності.",
+          ),
+          slugs: readUnavailableSlugs(responseData),
+        });
+        return;
+      }
+
+      if (response.status === 400) {
+        setSubmitError({ kind: "validation" });
+        return;
+      }
+
+      setSubmitError({ kind: "server" });
     } catch (error) {
+      // Немає інтернету або сервер не відповів
       console.error(error);
+      setSubmitError({ kind: "server" });
     }
   };
 
@@ -88,14 +180,25 @@ export default function CartPage() {
         <div className={styles.list}>
           {items.map((item) => {
             const subtotal = item.pricePerUnit * item.quantity;
+            const isUnavailable = unavailableSlugs.includes(item.productSlug);
 
             return (
-              <div key={item.productSlug} className={styles.item}>
+              <div
+                key={item.productSlug}
+                className={
+                  isUnavailable
+                    ? `${styles.item} ${styles.itemUnavailable}`
+                    : styles.item
+                }
+              >
                 <div className={styles.itemInfo}>
                   <p className={styles.itemName}>{item.productName}</p>
                   <p className={styles.itemMeta}>
                     {item.pricePerUnit} ₴/{item.unit ?? "шт"}
                   </p>
+                  {isUnavailable && (
+                    <p className={styles.unavailableBadge}>Немає в наявності</p>
+                  )}
                 </div>
 
                 <div className={styles.itemControls}>
@@ -103,6 +206,7 @@ export default function CartPage() {
                     <button
                       type="button"
                       className={styles.quantityButton}
+                      aria-label={`Зменшити кількість: ${item.productName}`}
                       onClick={() =>
                         updateQuantity(
                           item.productSlug,
@@ -118,6 +222,7 @@ export default function CartPage() {
                     <button
                       type="button"
                       className={styles.quantityButton}
+                      aria-label={`Збільшити кількість: ${item.productName}`}
                       onClick={() =>
                         updateQuantity(item.productSlug, item.quantity + 1)
                       }
@@ -192,6 +297,51 @@ export default function CartPage() {
               </span>
             )}
           </div>
+
+          {visibleError && (
+            <div className={styles.formError} role="alert">
+              {visibleError.kind === "unavailable" && (
+                <>
+                  <p className={styles.formErrorTitle}>
+                    {visibleError.message}
+                  </p>
+                  <ul className={styles.formErrorList}>
+                    {unavailableItems.map((item) => (
+                      <li key={item.productSlug}>{item.productName}</li>
+                    ))}
+                  </ul>
+                  <button
+                    type="button"
+                    className={styles.formErrorAction}
+                    onClick={removeUnavailable}
+                  >
+                    Прибрати їх з кошика
+                  </button>
+                </>
+              )}
+
+              {visibleError.kind === "validation" && (
+                <p className={styles.formErrorTitle}>
+                  Перевірте, будь ласка, дані у формі та спробуйте ще раз.
+                </p>
+              )}
+
+              {visibleError.kind === "server" && (
+                <>
+                  <p className={styles.formErrorTitle}>
+                    Не вдалося надіслати заявку. Спробуйте ще раз за хвилину.
+                  </p>
+                  <p className={styles.formErrorText}>
+                    Або просто зателефонуйте нам — оформимо замовлення по
+                    телефону:{" "}
+                    <a href={`tel:${SHOP_PHONE}`} className={styles.callLink}>
+                      {SHOP_PHONE_LABEL}
+                    </a>
+                  </p>
+                </>
+              )}
+            </div>
+          )}
 
           <button
             className={styles.submit}
