@@ -18,6 +18,7 @@ const SHOP_PHONE_LABEL = "+380 67 740 71 35";
 type SubmitError =
   | { kind: "unavailable"; message: string; slugs: string[] }
   | { kind: "validation" }
+  | { kind: "rateLimit" }
   | { kind: "server" };
 
 interface UnavailableResponseItem {
@@ -134,6 +135,11 @@ export default function CartPage() {
 
       if (response.status === 400) {
         setSubmitError({ kind: "validation" });
+        return;
+      }
+
+      if (response.status === 429) {
+        setSubmitError({ kind: "rateLimit" });
         return;
       }
 
@@ -273,8 +279,9 @@ export default function CartPage() {
               id="phone"
               className={styles.input}
               type="tel"
-              placeholder="+380"
-              {...register("phone")}
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="+380 XX XXX XX XX"
             />
             {errors.phone && (
               <span className={styles.error}>{errors.phone.message}</span>
@@ -326,6 +333,20 @@ export default function CartPage() {
                 </p>
               )}
 
+              {visibleError.kind === "rateLimit" && (
+                <>
+                  <p className={styles.formErrorTitle}>
+                    Забагато заявок підряд. Спробуйте за 10 хвилин.
+                  </p>
+                  <p className={styles.formErrorText}>
+                    Або зателефонуйте нам:{" "}
+                    <a href={`tel:${SHOP_PHONE}`} className={styles.callLink}>
+                      {SHOP_PHONE_LABEL}
+                    </a>
+                  </p>
+                </>
+              )}
+
               {visibleError.kind === "server" && (
                 <>
                   <p className={styles.formErrorTitle}>
@@ -342,6 +363,18 @@ export default function CartPage() {
               )}
             </div>
           )}
+
+          {/* Пастка для ботів: людина цього поля не бачить */}
+          <div className={styles.honeypot} aria-hidden="true">
+            <label htmlFor="website">Не заповнюйте це поле</label>
+            <input
+              id="website"
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              {...register("website")}
+            />
+          </div>
 
           <button
             className={styles.submit}

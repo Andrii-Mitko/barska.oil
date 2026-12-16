@@ -239,3 +239,12 @@
   white-space: nowrap;
   border-bottom: 1px solid currentColor;
 }
+
+/* Поле-пастка для ботів: є в коді сторінки, але людині не видно */
+.honeypot {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

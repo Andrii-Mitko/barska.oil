@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { checkoutSchema } from "@/validations/checkout.schema";
 
 // Захист від абсурдних замовлень (і випадкових, і навмисних)
 const MAX_QUANTITY = 1000;
@@ -12,12 +13,8 @@ const orderItemSchema = z.object({
   quantity: z.coerce.number().int().min(1).max(MAX_QUANTITY),
 });
 
-export const orderSchema = z.object({
-  customerName: z.string().min(2, "Введіть ім'я та прізвище"),
-  phone: z.string().min(10, "Введіть коректний номер телефону"),
-  deliveryAddress: z
-    .string()
-    .min(5, "Вкажіть місто та номер відділення Нової Пошти"),
+// Ті самі поля, що й у формі кошика (ім'я, телефон, адреса, пастка) + товари
+export const orderSchema = checkoutSchema.extend({
   items: z
     .array(orderItemSchema)
     .min(1, "Кошик порожній")
