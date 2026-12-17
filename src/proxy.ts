@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import {
+  ADMIN_SESSION_COOKIE,
+  verifyAdminSessionToken,
+} from "@/lib/auth/adminSession";
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (pathname === "/admin/login" || pathname === "/api/admin/login") {
@@ -9,10 +13,14 @@ export function proxy(request: NextRequest) {
   }
 
   if (pathname.startsWith("/admin") || pathname.startsWith("/api/admin")) {
-    const sessionCookie = request.cookies.get("admin_session")?.value;
-    const sessionSecret = process.env.ADMIN_SESSION_SECRET;
+    const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
 
-    if (!sessionCookie || sessionCookie !== sessionSecret) {
+    const isAuthorized = await verifyAdminSessionToken(
+      token,
+      process.env.ADMIN_SESSION_SECRET,
+    );
+
+    if (!isAuthorized) {
       if (pathname.startsWith("/api/admin")) {
         return NextResponse.json({ error: "Не авторизовано" }, { status: 401 });
       }
