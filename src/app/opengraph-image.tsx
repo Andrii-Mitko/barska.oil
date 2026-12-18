@@ -23,7 +23,6 @@ export default async function OpengraphImage() {
         gap: 24,
       }}
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={logoBase64} width={500} height={273} alt="" />
       <div
         style={{
