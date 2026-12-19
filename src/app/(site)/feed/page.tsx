@@ -13,7 +13,10 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Комбікорм",
   description:
-    "Комбікорм від Барської Олії — якісні кормові суміші для сільськогосподарських тварин та птиці.",
+    "Комбікорм — якісні кормові суміші для сільськогосподарських тварин та птиці.",
+  alternates: {
+    canonical: "/feed",
+  },
 };
 
 export default async function FeedPage() {

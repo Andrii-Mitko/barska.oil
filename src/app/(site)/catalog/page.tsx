@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import type { SortOrder } from "mongoose";
-
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { Category } from "@/models/Category";
 import { Product } from "@/models/Product";
@@ -10,7 +9,6 @@ import type { ICategory } from "@/types/category";
 import type { IProduct } from "@/types/product";
 import ProductCard from "@/components/product/ProductCard/ProductCard";
 import CatalogControls from "@/components/product/CatalogControls/CatalogControls";
-
 import styles from "./catalog.module.css";
 
 const SORT_MAP: Record<string, Record<string, SortOrder>> = {
@@ -26,12 +24,6 @@ function escapeRegExp(value: string): string {
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Продукція",
-  description:
-    "Продукція Барської Олії — соняшникова олія, соняшникова макуха та комбікорм власного виробництва.",
-};
-
 interface CatalogPageProps {
   searchParams: Promise<{
     category?: string;
@@ -39,6 +31,43 @@ interface CatalogPageProps {
     q?: string;
     volume?: string;
   }>;
+}
+
+// Сортування, пошук і фільтр об'єму не створюють окремих сторінок для Google:
+// canonical веде на категорію або на весь каталог
+export async function generateMetadata({
+  searchParams,
+}: CatalogPageProps): Promise<Metadata> {
+  const { category: categorySlug } = await searchParams;
+
+  if (categorySlug) {
+    await connectToDatabase();
+
+    const categories = (await Category.find()
+      .select("name slug")
+      .lean()) as unknown as Pick<ICategory, "name" | "slug">[];
+
+    const category = categories.find((item) => item.slug === categorySlug);
+
+    if (category) {
+      return {
+        title: `${category.name} — купити від виробника`,
+        description: `${category.name} від Барської Олії, власне виробництво в м. Бар. Доставка Новою Поштою по Україні.`,
+        alternates: {
+          canonical: `/catalog?category=${category.slug}`,
+        },
+      };
+    }
+  }
+
+  return {
+    title: "Продукція",
+    description:
+      "Продукція Барської Олії — соняшникова олія, соняшникова макуха та комбікорм.",
+    alternates: {
+      canonical: "/catalog",
+    },
+  };
 }
 
 export default async function CatalogPage({ searchParams }: CatalogPageProps) {

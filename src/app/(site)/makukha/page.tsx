@@ -1,12 +1,21 @@
 import Image from "next/image";
 import { notFound } from "next/navigation";
-
+import type { Metadata } from "next";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { Makukha } from "@/models/Makukha";
 import type { IMakukha } from "@/types/makukha";
 import AddToCart from "@/components/product/AddToCart/AddToCart";
 
 import styles from "./makukha.module.css";
+
+export const metadata: Metadata = {
+  title: "Соняшникова макуха",
+  description:
+    "Соняшникова макуха власного виробництва з м. Бар, Вінницька область. Корм для сільськогосподарських тварин та птиці від виробника.",
+  alternates: {
+    canonical: "/makukha",
+  },
+};
 
 export default async function MakukhaPage() {
   await connectToDatabase();

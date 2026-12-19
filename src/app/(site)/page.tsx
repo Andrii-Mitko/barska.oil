@@ -1,4 +1,4 @@
-import styles from "./page.module.css";
+import type { Metadata } from "next";
 import HeroSection from "@/components/sections/HeroSection/HeroSection";
 import AboutSection from "@/components/sections/AboutSection/AboutSection";
 import ProductsSection from "@/components/sections/ProductsSection/ProductsSection";
@@ -8,6 +8,13 @@ import FarmSupply from "@/components/sections/FarmSupply/FarmSupply";
 import NewYearGreeting from "@/components/NewYear/NewYearGreeting/NewYearGreeting";
 import { isNewYear } from "@/lib/season";
 import NewYearPoster from "@/components/NewYear/NewYearPoster/NewYearPoster";
+import styles from "./page.module.css";
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/",
+  },
+};
 
 export default function Home() {
   return (

@@ -52,10 +52,6 @@ export const metadata: Metadata = {
 
   description: DEFAULT_DESCRIPTION,
 
-  alternates: {
-    canonical: "/",
-  },
-
   robots: {
     index: true,
     follow: true,
@@ -67,7 +63,6 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: SITE_NAME,
     description: DEFAULT_DESCRIPTION,
-    url: SITE_URL,
   },
 };
 
