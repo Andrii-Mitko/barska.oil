@@ -282,6 +282,7 @@ export default function CartPage() {
               inputMode="tel"
               autoComplete="tel"
               placeholder="+380 XX XXX XX XX"
+              {...register("phone")}
             />
             {errors.phone && (
               <span className={styles.error}>{errors.phone.message}</span>
