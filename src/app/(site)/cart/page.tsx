@@ -9,17 +9,36 @@ import {
   checkoutSchema,
   type CheckoutInput,
 } from "@/validations/checkout.schema";
+import {
+  readSavedDelivery,
+  saveDelivery,
+  toDeliveryInput,
+} from "@/lib/delivery/deliverySelection";
+import { formatDeliveryAddress } from "@/lib/delivery/formatDeliveryAddress";
+import {
+  estimateCartWeightKg,
+  getWarehouseWeightProblem,
+} from "@/lib/cart/cartWeight";
+import type { NpDeliverySelection } from "@/types/novaPoshta";
 import styles from "./cart.module.css";
 import BackButton from "@/components/ui/BackButton/BackButton";
+import NovaPoshtaPicker from "@/components/cart/NovaPoshtaPicker/NovaPoshtaPicker";
 
 const SHOP_PHONE = "+380677407135";
 const SHOP_PHONE_LABEL = "+380 67 740 71 35";
 
 type SubmitError =
   | { kind: "unavailable"; message: string; slugs: string[] }
+  | { kind: "delivery"; message: string }
   | { kind: "validation" }
   | { kind: "rateLimit" }
   | { kind: "server" };
+
+interface PlacedOrder {
+  orderNumber: number | null;
+  totalSum: number;
+  deliveryAddress: string;
+}
 
 interface UnavailableResponseItem {
   productSlug: string;
@@ -48,6 +67,15 @@ function readUnavailableSlugs(data: unknown): string[] {
     .map((item) => item.productSlug);
 }
 
+function readNumberField(data: unknown, field: string): number | null {
+  if (typeof data !== "object" || data === null || !(field in data)) {
+    return null;
+  }
+
+  const value = (data as Record<string, unknown>)[field];
+  return typeof value === "number" ? value : null;
+}
+
 function readErrorMessage(data: unknown, fallback: string): string {
   if (
     typeof data === "object" &&
@@ -63,16 +91,34 @@ function readErrorMessage(data: unknown, fallback: string): string {
 
 export default function CartPage() {
   const { items, updateQuantity, removeItem, totalSum, clearCart } = useCart();
-  const [isSuccess, setIsSuccess] = useState(false);
+  const [placedOrder, setPlacedOrder] = useState<PlacedOrder | null>(null);
   const [submitError, setSubmitError] = useState<SubmitError | null>(null);
+  const [delivery, setDelivery] =
+    useState<NpDeliverySelection>(readSavedDelivery);
 
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    setValue,
+    formState: { errors, isSubmitting, isSubmitted },
   } = useForm<CheckoutInput>({
     resolver: zodResolver(checkoutSchema),
+    defaultValues: { delivery: toDeliveryInput(delivery) },
   });
+
+  const cartWeightKg = estimateCartWeightKg(items);
+
+  const changeDelivery = (next: NpDeliverySelection) => {
+    setDelivery(next);
+    saveDelivery(next);
+    setValue("delivery", toDeliveryInput(next), {
+      shouldValidate: isSubmitted,
+    });
+
+    if (submitError?.kind === "delivery") {
+      setSubmitError(null);
+    }
+  };
 
   // Показуємо тільки ті недоступні товари, що ще лежать у кошику.
   // Прибрав усі — помилка зникає сама.
@@ -100,6 +146,18 @@ export default function CartPage() {
   const onSubmit = async (data: CheckoutInput) => {
     setSubmitError(null);
 
+    const weightProblem = delivery.warehouse
+      ? getWarehouseWeightProblem(delivery.warehouse, cartWeightKg)
+      : null;
+
+    if (weightProblem) {
+      setSubmitError({
+        kind: "delivery",
+        message: weightProblem,
+      });
+      return;
+    }
+
     try {
       const response = await fetch("/api/orders", {
         method: "POST",
@@ -113,13 +171,18 @@ export default function CartPage() {
         }),
       });
 
+      const responseData: unknown = await response.json().catch(() => null);
+
       if (response.ok) {
-        setIsSuccess(true);
+        setPlacedOrder({
+          orderNumber: readNumberField(responseData, "orderNumber"),
+          totalSum: readNumberField(responseData, "totalSum") ?? totalSum,
+          deliveryAddress: formatDeliveryAddress(data.delivery),
+        });
         clearCart();
+        window.scrollTo({ top: 0 });
         return;
       }
-
-      const responseData: unknown = await response.json().catch(() => null);
 
       if (response.status === 409) {
         setSubmitError({
@@ -129,6 +192,19 @@ export default function CartPage() {
             "Деяких товарів уже немає в наявності.",
           ),
           slugs: readUnavailableSlugs(responseData),
+        });
+        return;
+      }
+
+      // Відділення закрилось або зникло з довідника НП
+      if (response.status === 422) {
+        changeDelivery({ ...delivery, warehouse: null });
+        setSubmitError({
+          kind: "delivery",
+          message: readErrorMessage(
+            responseData,
+            "Оберіть, будь ласка, інше відділення.",
+          ),
         });
         return;
       }
@@ -151,13 +227,26 @@ export default function CartPage() {
     }
   };
 
-  if (isSuccess) {
+  if (placedOrder) {
     return (
       <div className={styles.page}>
         <div className="container">
           <div className={styles.success}>
-            Дякуємо! Заявку прийнято, ми зв&apos;яжемось з вами найближчим
-            часом.
+            <h1 className={styles.successTitle}>
+              {placedOrder.orderNumber
+                ? `Замовлення №${placedOrder.orderNumber} прийнято`
+                : "Замовлення прийнято"}
+            </h1>
+            <p className={styles.successText}>
+              Сума: <strong>{placedOrder.totalSum} ₴</strong>
+            </p>
+            <p className={styles.successText}>{placedOrder.deliveryAddress}</p>
+            <p className={styles.successText}>
+              Ми зателефонуємо, щоб підтвердити замовлення.
+            </p>
+            <Link href="/catalog" className={styles.backLink}>
+              Повернутися до каталогу
+            </Link>
           </div>
         </div>
       </div>
@@ -289,22 +378,15 @@ export default function CartPage() {
             )}
           </div>
 
-          <div className={styles.field}>
-            <label className={styles.label} htmlFor="deliveryAddress">
-              Куди відправити (місто, відділення Нової Пошти)
-            </label>
-            <input
-              id="deliveryAddress"
-              className={styles.input}
-              placeholder="м. Вінниця, відділення №5"
-              {...register("deliveryAddress")}
-            />
-            {errors.deliveryAddress && (
-              <span className={styles.error}>
-                {errors.deliveryAddress.message}
-              </span>
-            )}
-          </div>
+          <NovaPoshtaPicker
+            value={delivery}
+            onChange={changeDelivery}
+            cartWeightKg={cartWeightKg}
+            cityError={errors.delivery?.cityRef?.message}
+            warehouseError={
+              delivery.city ? errors.delivery?.warehouseRef?.message : undefined
+            }
+          />
 
           {visibleError && (
             <div className={styles.formError} role="alert">
@@ -326,6 +408,10 @@ export default function CartPage() {
                     Прибрати їх з кошика
                   </button>
                 </>
+              )}
+
+              {visibleError.kind === "delivery" && (
+                <p className={styles.formErrorTitle}>{visibleError.message}</p>
               )}
 
               {visibleError.kind === "validation" && (

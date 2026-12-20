@@ -1,10 +1,17 @@
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { getClientIp } from "@/lib/http/getClientIp";
+import { formatDeliveryAddress } from "@/lib/delivery/formatDeliveryAddress";
 import { Order } from "@/models/Order";
 import { orderSchema } from "@/validations/order.schema";
 import { sendOrderNotification } from "@/lib/telegram/sendOrderNotification";
 import { priceOrderItems, OrderPricingError } from "@/services/orderPricing";
+import {
+  verifyDelivery,
+  DeliveryValidationError,
+} from "@/services/orderDelivery";
+import { getNextOrderNumber } from "@/services/orderNumber";
 import { isRateLimited } from "@/services/rateLimit";
 
 // Не більше 5 заявок за 10 хвилин з однієї IP-адреси
@@ -34,12 +41,12 @@ export async function POST(request: Request) {
 
     if (!parsed.success) {
       return NextResponse.json(
-        { error: "Некоректні дані форми", details: parsed.error.flatten() },
+        { error: "Некоректні дані форми", details: z.flattenError(parsed.error) },
         { status: 400 },
       );
     }
 
-    const { customerName, phone, deliveryAddress, website } = parsed.data;
+    const { customerName, phone, website } = parsed.data;
 
     // Пастка спрацювала — це бот. Кажемо "успіх", але нічого не зберігаємо
     // і в Telegram не шлемо, щоб бот не здогадався і не пробував інакше.
@@ -50,15 +57,22 @@ export async function POST(request: Request) {
     // Ціни, назви та наявність — тільки з бази
     const { items, totalSum } = await priceOrderItems(parsed.data.items);
 
-    const order = await Order.create({
+    const delivery = await verifyDelivery(parsed.data.delivery);
+    const deliveryAddress = formatDeliveryAddress(delivery);
+    const orderNumber = await getNextOrderNumber();
+
+    await Order.create({
+      orderNumber,
       customerName,
       phone,
+      delivery,
       deliveryAddress,
       items,
       totalSum,
     });
 
     await sendOrderNotification({
+      orderNumber,
       customerName,
       phone,
       deliveryAddress,
@@ -66,13 +80,17 @@ export async function POST(request: Request) {
       totalSum,
     });
 
-    return NextResponse.json({ order }, { status: 201 });
+    return NextResponse.json({ orderNumber, totalSum }, { status: 201 });
   } catch (error) {
     if (error instanceof OrderPricingError) {
       return NextResponse.json(
         { error: error.message, unavailable: error.unavailable },
         { status: 409 },
       );
+    }
+
+    if (error instanceof DeliveryValidationError) {
+      return NextResponse.json({ error: error.message }, { status: 422 });
     }
 
     console.error(error);

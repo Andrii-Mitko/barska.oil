@@ -12,6 +12,7 @@ interface AddToCartProps {
   image?: string;
   unit?: "шт" | "кг";
   weightKg?: number;
+  volumeMl?: number;
 }
 
 export default function AddToCart({
@@ -22,6 +23,7 @@ export default function AddToCart({
   image,
   unit = "шт",
   weightKg,
+  volumeMl,
 }: AddToCartProps) {
   const { addItem } = useCart();
   const [quantity, setQuantity] = useState(1);
@@ -36,6 +38,7 @@ export default function AddToCart({
       image,
       unit,
       weightKg,
+      volumeMl,
     });
 
     setIsAdded(true);

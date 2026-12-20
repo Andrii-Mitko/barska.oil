@@ -8,6 +8,7 @@ interface OrderNotificationItem {
 }
 
 interface OrderNotificationInput {
+  orderNumber: number;
   customerName: string;
   phone: string;
   deliveryAddress: string;
@@ -38,7 +39,7 @@ export async function sendOrderNotification(
     .join("\n");
 
   const text = [
-    "🛒 Нова заявка",
+    `🛒 Нове замовлення №${input.orderNumber}`,
     `👤 ${input.customerName}`,
     `📞 ${input.phone}`,
     `📦 ${input.deliveryAddress}`,
@@ -51,11 +52,19 @@ export async function sendOrderNotification(
   const url = `https://api.telegram.org/bot${token}/sendMessage`;
 
   try {
-    await fetch(url, {
+    const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: chatId, text }),
     });
+
+    if (!response.ok) {
+      console.error(
+        "Telegram не прийняв повідомлення:",
+        response.status,
+        await response.text(),
+      );
+    }
   } catch (error) {
     console.error("Помилка відправки в Telegram:", error);
   }

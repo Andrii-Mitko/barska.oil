@@ -215,6 +215,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 pricePerUnit={product.price}
                 inStock={product.inStock}
                 image={product.images[0]}
+                volumeMl={product.volumeMl}
               />
             </div>
           </div>

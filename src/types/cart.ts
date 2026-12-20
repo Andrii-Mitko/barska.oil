@@ -6,4 +6,5 @@ export interface CartItem {
   image?: string;
   unit?: "шт" | "кг";
   weightKg?: number;
+  volumeMl?: number;
 }

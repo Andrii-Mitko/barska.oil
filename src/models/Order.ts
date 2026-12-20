@@ -20,10 +20,31 @@ const OrderItemSchema = new Schema(
   { _id: false },
 );
 
+const OrderDeliverySchema = new Schema(
+  {
+    provider: { type: String, enum: ["nova_poshta"], required: true },
+    cityRef: { type: String, required: true },
+    cityName: { type: String, required: true },
+    warehouseRef: { type: String, required: true },
+    warehouseNumber: { type: String, required: true },
+    warehouseName: { type: String, required: true },
+    warehouseKind: {
+      type: String,
+      enum: ["branch", "postomat"],
+      required: true,
+    },
+  },
+  { _id: false },
+);
+
 const OrderSchema = new Schema<IOrder>(
   {
+    // У старих заявок номера немає, тому sparse
+    orderNumber: { type: Number, unique: true, sparse: true },
     customerName: { type: String, required: true },
     phone: { type: String, required: true },
+    delivery: { type: OrderDeliverySchema },
+    // Готовий рядок адреси: для адмінки, Telegram і старих заявок
     deliveryAddress: { type: String, required: true },
     items: { type: [OrderItemSchema], required: true },
     totalSum: { type: Number, required: true },

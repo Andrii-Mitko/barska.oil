@@ -31,6 +31,7 @@ export default async function AdminOrdersPage() {
             <div key={order._id} className={styles.card}>
               <div className={styles.cardHeader}>
                 <span className={styles.customerName}>
+                  {order.orderNumber && `№${order.orderNumber} · `}
                   {order.customerName}
                 </span>
                 <span className={styles.date}>
