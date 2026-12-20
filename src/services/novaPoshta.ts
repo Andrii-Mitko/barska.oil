@@ -8,6 +8,7 @@ import type {
 
 const API_URL = "https://api.novaposhta.ua/v2.0/json/";
 const TIMEOUT_MS = 8000;
+const RETRY_DELAY_MS = 400;
 const DAY_SECONDS = 24 * 60 * 60;
 
 const MAX_SETTLEMENTS = 15;
@@ -82,7 +83,13 @@ async function request<T>(
     throw new NovaPoshtaError(`HTTP ${response.status}`);
   }
 
-  const json = (await response.json()) as NpResponse<T>;
+  const json = (await response
+    .json()
+    .catch(() => null)) as NpResponse<T> | null;
+
+  if (!json) {
+    throw new NovaPoshtaError("Відповідь не у форматі JSON");
+  }
 
   if (!json.success) {
     throw new NovaPoshtaError(json.errors.join("; ") || "Невідома помилка");
@@ -91,35 +98,38 @@ async function request<T>(
   return json.data;
 }
 
-// Довідники НП віддає і без ключа. Якщо ключ перестав працювати,
-// оформлення не ламаємо, а пишемо в лог, щоб його замінити.
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+// НП не пропускає кілька одночасних запитів з одним ключем,
+// а довідники віддає і без ключа. Тому: з ключем → без ключа → ще раз.
 async function callAddressApi<T>(
   calledMethod: string,
   methodProperties: Record<string, unknown>,
 ): Promise<T[]> {
   const apiKey = process.env.NOVA_POSHTA_API_KEY ?? "";
 
-  try {
-    return await request<T>(apiKey, calledMethod, methodProperties);
-  } catch (error) {
-    if (
-      apiKey &&
-      error instanceof NovaPoshtaError &&
-      /api ?key/i.test(error.message)
-    ) {
-      console.error("Nova Poshta: ключ API не працює —", error.message);
-      return request<T>("", calledMethod, methodProperties);
+  if (apiKey) {
+    try {
+      return await request<T>(apiKey, calledMethod, methodProperties);
+    } catch (error) {
+      if (!(error instanceof NovaPoshtaError)) throw error;
+      console.warn(`Nova Poshta ${calledMethod} з ключем: ${error.message}`);
     }
+  }
 
-    throw error;
+  try {
+    return await request<T>("", calledMethod, methodProperties);
+  } catch (error) {
+    if (!(error instanceof NovaPoshtaError)) throw error;
+    await wait(RETRY_DELAY_MS);
+    return request<T>("", calledMethod, methodProperties);
   }
 }
 
 function normalizeText(text: string): string {
-  return text
-    .toLocaleLowerCase("uk")
-    .replace(/[’ʼ`]/g, "'")
-    .trim();
+  return text.toLocaleLowerCase("uk").replace(/[’ʼ`]/g, "'").trim();
 }
 
 function settlementTypeRank(typeCode: string): number {
@@ -146,7 +156,9 @@ async function fetchSettlements(query: string): Promise<NpSettlement[]> {
   const seen = new Set<string>();
 
   return (pages[0]?.Addresses ?? [])
-    .filter((settlement) => settlement.Warehouses > 0 && settlement.DeliveryCity)
+    .filter(
+      (settlement) => settlement.Warehouses > 0 && settlement.DeliveryCity,
+    )
     .sort(
       (a, b) =>
         matchRank(a) - matchRank(b) ||
@@ -193,46 +205,53 @@ function toWarehouse(raw: RawWarehouse): NpWarehouse | null {
   };
 }
 
+function toWarehouses(rawList: RawWarehouse[]): NpWarehouse[] {
+  return rawList
+    .map(toWarehouse)
+    .filter((warehouse): warehouse is NpWarehouse => warehouse !== null);
+}
+
 function warehouseNumber(warehouse: NpWarehouse): number {
   const value = Number.parseInt(warehouse.number, 10);
   return Number.isNaN(value) ? Number.MAX_SAFE_INTEGER : value;
 }
 
-async function fetchWarehouses(
+// Відділень у місті небагато (у Києві ~650): беремо всі раз на добу,
+// а пошук по номеру чи вулиці робимо самі, без нових запитів до НП
+async function fetchBranches(cityRef: string): Promise<NpWarehouse[]> {
+  const branches: NpWarehouse[] = [];
+
+  // По черзі, не паралельно — через обмеження НП
+  const typeRefs = [WAREHOUSE_TYPE.postOffice, WAREHOUSE_TYPE.cargoOffice];
+
+  for (const typeRef of typeRefs) {
+    const rawList = await callAddressApi<RawWarehouse>("getWarehouses", {
+      CityRef: cityRef,
+      TypeOfWarehouseRef: typeRef,
+      Limit: "1000",
+      Page: "1",
+    });
+
+    branches.push(...toWarehouses(rawList));
+  }
+
+  return branches;
+}
+
+// Поштоматів у великому місті тисячі, тому шукаємо через НП
+async function fetchPostomats(
   cityRef: string,
-  kind: WarehouseKind,
   query: string,
 ): Promise<NpWarehouse[]> {
-  const typeRefs =
-    kind === "postomat"
-      ? [WAREHOUSE_TYPE.postomat]
-      : [WAREHOUSE_TYPE.postOffice, WAREHOUSE_TYPE.cargoOffice];
+  const rawList = await callAddressApi<RawWarehouse>("getWarehouses", {
+    CityRef: cityRef,
+    TypeOfWarehouseRef: WAREHOUSE_TYPE.postomat,
+    ...(query ? { FindByString: query } : {}),
+    Limit: "300",
+    Page: "1",
+  });
 
-  const results = await Promise.all(
-    typeRefs.map((typeRef) =>
-      callAddressApi<RawWarehouse>("getWarehouses", {
-        CityRef: cityRef,
-        TypeOfWarehouseRef: typeRef,
-        ...(query ? { FindByString: query } : {}),
-        Limit: kind === "postomat" ? "300" : "1000",
-        Page: "1",
-      }),
-    ),
-  );
-
-  // Точний збіг номера ("25" → №25) — першим
-  const exactNumber = query.replace(/\D/g, "");
-
-  return results
-    .flat()
-    .map(toWarehouse)
-    .filter((warehouse): warehouse is NpWarehouse => warehouse !== null)
-    .sort(
-      (a, b) =>
-        Number(b.number === exactNumber) - Number(a.number === exactNumber) ||
-        warehouseNumber(a) - warehouseNumber(b),
-    )
-    .slice(0, MAX_WAREHOUSES);
+  return toWarehouses(rawList);
 }
 
 async function fetchWarehouseByRef(ref: string): Promise<NpWarehouse | null> {
@@ -250,11 +269,41 @@ export const searchSettlements = unstable_cache(
   { revalidate: DAY_SECONDS },
 );
 
-export const getWarehouses = unstable_cache(
-  fetchWarehouses,
-  ["np-warehouses"],
-  { revalidate: DAY_SECONDS },
-);
+const getBranches = unstable_cache(fetchBranches, ["np-branches"], {
+  revalidate: DAY_SECONDS,
+});
+
+const getPostomats = unstable_cache(fetchPostomats, ["np-postomats"], {
+  revalidate: DAY_SECONDS,
+});
+
+export async function getWarehouses(
+  cityRef: string,
+  kind: WarehouseKind,
+  query: string,
+): Promise<NpWarehouse[]> {
+  const normalizedQuery = normalizeText(query);
+
+  const warehouses =
+    kind === "postomat"
+      ? await getPostomats(cityRef, query)
+      : (await getBranches(cityRef)).filter((branch) =>
+          normalizeText(`${branch.name} ${branch.shortAddress}`).includes(
+            normalizedQuery,
+          ),
+        );
+
+  // Точний збіг номера ("25" → №25) — першим
+  const exactNumber = query.replace(/\D/g, "");
+
+  return [...warehouses]
+    .sort(
+      (a, b) =>
+        Number(b.number === exactNumber) - Number(a.number === exactNumber) ||
+        warehouseNumber(a) - warehouseNumber(b),
+    )
+    .slice(0, MAX_WAREHOUSES);
+}
 
 export const getWarehouseByRef = unstable_cache(
   fetchWarehouseByRef,
