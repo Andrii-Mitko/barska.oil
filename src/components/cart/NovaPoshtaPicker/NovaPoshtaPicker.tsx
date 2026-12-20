@@ -1,12 +1,10 @@
 "use client";
 
 import { useCallback } from "react";
+import Image from "next/image";
 import AsyncCombobox from "@/components/forms/AsyncCombobox/AsyncCombobox";
 import { getWarehouseWeightProblem } from "@/lib/cart/cartWeight";
-import {
-  fetchSettlements,
-  fetchWarehouses,
-} from "@/lib/novaPoshta/clientApi";
+import { fetchSettlements, fetchWarehouses } from "@/lib/novaPoshta/clientApi";
 import type {
   NpDeliverySelection,
   NpSettlement,
@@ -55,7 +53,17 @@ export default function NovaPoshtaPicker({
 
   return (
     <fieldset className={styles.fieldset}>
-      <legend className={styles.legend}>Доставка Новою Поштою</legend>
+      <legend className={styles.legend}>
+        <Image
+          className={styles.logo}
+          src="/images/nova-poshta.svg"
+          alt=""
+          width={24}
+          height={24}
+          unoptimized
+        />
+        Доставка Новою Поштою
+      </legend>
 
       <AsyncCombobox<NpSettlement>
         id="np-city"
@@ -106,9 +114,7 @@ export default function NovaPoshtaPicker({
         id="np-warehouse"
         label={isPostomat ? "Поштомат" : "Відділення"}
         placeholder={
-          city
-            ? "Номер або вулиця"
-            : "Спочатку оберіть населений пункт"
+          city ? "Номер або вулиця" : "Спочатку оберіть населений пункт"
         }
         disabled={!city}
         selected={warehouse}
