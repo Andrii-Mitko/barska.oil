@@ -51,6 +51,12 @@ function buildSearchFilter(query: string): QueryFilter<IOrder>[] | null {
     { customerName: { $regex: escapeRegex(text), $options: "i" } },
   ];
 
+  if (text.includes("@")) {
+    conditions.push({
+      customerEmail: { $regex: escapeRegex(text), $options: "i" },
+    });
+  }
+
   const digits = text.replace(/\D/g, "");
 
   if (digits.length >= 3) {

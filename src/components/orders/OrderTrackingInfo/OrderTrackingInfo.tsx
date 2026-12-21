@@ -9,11 +9,19 @@ import styles from "./OrderTrackingInfo.module.css";
 interface OrderTrackingInfoProps {
   tracking: OrderTracking;
   history: OrderTrackingEvent[];
+  // Покупцю не радимо «перевірити номер» — ТТН вводить магазин
+  audience?: "admin" | "customer";
 }
+
+const NOT_FOUND_HINTS = {
+  admin: "Якщо ТТН щойно створена, зачекайте трохи. Інакше перевірте номер.",
+  customer: "Посилку щойно передали в Нову Пошту — статус з'явиться згодом.",
+};
 
 export default function OrderTrackingInfo({
   tracking,
   history,
+  audience = "admin",
 }: OrderTrackingInfoProps) {
   const tone = getTrackingTone(tracking.statusCode);
 
@@ -24,9 +32,7 @@ export default function OrderTrackingInfo({
       </p>
 
       {tracking.statusCode === TTN_NOT_FOUND_CODE && (
-        <p className={styles.hint}>
-          Якщо ТТН щойно створена, зачекайте трохи. Інакше перевірте номер.
-        </p>
+        <p className={styles.hint}>{NOT_FOUND_HINTS[audience]}</p>
       )}
 
       {tracking.scheduledDeliveryDate && tone === "progress" && (

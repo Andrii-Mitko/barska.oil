@@ -1,0 +1,125 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.title {
+  color: var(--color-green-dark);
+  font-size: 22px;
+}
+
+.date {
+  margin-top: 4px;
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.status {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.new,
+.confirmed {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.shipped {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.delivered {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.cancelled,
+.returned {
+  background-color: #f3f4f6;
+  color: #4b5563;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 15px;
+}
+
+.quantity {
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.itemSum {
+  font-family: var(--font-number), monospace;
+  white-space: nowrap;
+}
+
+.total {
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-green-dark);
+  font-family: var(--font-number), monospace;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: right;
+}
+
+.delivery {
+  color: var(--color-muted);
+  font-size: 14px;
+}
+
+.parcel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ttn {
+  font-size: 15px;
+}
+
+.ttnLink {
+  color: var(--color-green);
+  font-family: var(--font-number), monospace;
+  font-weight: 600;
+  border-bottom: 1px solid currentColor;
+}
+
+.footer {
+  display: flex;
+}
+
+@media (min-width: 768px) {
+  .card {
+    padding: 24px 28px;
+  }
+}

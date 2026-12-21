@@ -49,6 +49,7 @@ export interface OrderTrackingEvent {
 }
 
 export type CustomerNotificationType =
+  | "received"
   | "confirmed"
   | "shipped"
   | "ttn"
@@ -56,8 +57,12 @@ export type CustomerNotificationType =
   | "delivered"
   | "cancelled";
 
+export type NotificationChannel = "telegram" | "email";
+
 export interface OrderNotification {
   type: CustomerNotificationType;
+  // У записів до появи листів каналу немає — це Telegram
+  channel?: NotificationChannel;
   sentAt: Date;
 }
 
@@ -76,6 +81,9 @@ export interface IOrder {
   tracking?: OrderTracking;
   trackingHistory?: OrderTrackingEvent[];
   managerComment?: string;
+  // Замовлення з кабінету: id користувача й підтверджена пошта для листів
+  userId?: string;
+  customerEmail?: string;
   // Підписка покупця на сповіщення в Telegram
   telegramToken?: string;
   telegramChatId?: number;

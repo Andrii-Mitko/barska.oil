@@ -47,10 +47,11 @@
 .phoneButton {
   font-size: 14px;
   font-weight: 500;
+  white-space: nowrap;
   padding-top: 10px;
-  padding-right: 18px;
+  padding-right: 12px;
   padding-bottom: 10px;
-  padding-left: 18px;
+  padding-left: 12px;
   border-radius: 8px;
   background-color: var(--color-green);
   color: var(--color-white);
@@ -59,7 +60,7 @@
 .actions {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
 }
 
 .cartLink {
@@ -72,6 +73,17 @@
 
 .cartLink:hover {
   color: var(--color-green);
+}
+
+/* На найвужчих екранах кабінет — лише в меню, щоб не тиснути логотип */
+.accountLink {
+  display: none;
+}
+
+@media (min-width: 360px) {
+  .accountLink {
+    display: flex;
+  }
 }
 
 .cartBadge {
@@ -128,6 +140,15 @@
 }
 
 @media (min-width: 768px) {
+  .actions {
+    gap: 16px;
+  }
+
+  .phoneButton {
+    padding-right: 18px;
+    padding-left: 18px;
+  }
+
   .burgerButton {
     display: none;
   }

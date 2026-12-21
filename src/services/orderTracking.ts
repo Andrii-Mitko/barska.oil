@@ -145,6 +145,28 @@ export async function refreshTracking({
   return applyTracking(orders as unknown as TrackableOrder[]);
 }
 
+// Покупець відкрив «Мої замовлення»: оновлюємо тільки його посилки
+export async function refreshCustomerTracking(
+  userId: string,
+): Promise<TrackingRunResult> {
+  const orders = await Order.find({
+    userId,
+    status: "shipped",
+    ttn: { $exists: true, $ne: "" },
+    createdAt: { $gte: new Date(Date.now() - TRACK_FOR_DAYS * DAY_MS) },
+    $or: [
+      { "tracking.checkedAt": { $exists: false } },
+      { "tracking.checkedAt": { $lt: new Date(Date.now() - RECHECK_AFTER_MS) } },
+    ],
+  })
+    .select(TRACKABLE_FIELDS)
+    .sort({ createdAt: -1 })
+    .limit(MAX_ORDERS_PER_RUN)
+    .lean();
+
+  return applyTracking(orders as unknown as TrackableOrder[]);
+}
+
 // Одразу після збереження ТТН: видно, чи НП знає такий номер
 export async function refreshOrderTracking(id: string): Promise<void> {
   const order = await Order.findById(id).select(TRACKABLE_FIELDS).lean();

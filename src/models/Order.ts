@@ -71,6 +71,7 @@ const OrderNotificationSchema = new Schema(
     type: {
       type: String,
       enum: [
+        "received",
         "confirmed",
         "shipped",
         "ttn",
@@ -80,6 +81,7 @@ const OrderNotificationSchema = new Schema(
       ],
       required: true,
     },
+    channel: { type: String, enum: ["telegram", "email"] },
     sentAt: { type: Date, required: true },
   },
   { _id: false },
@@ -107,6 +109,8 @@ const OrderSchema = new Schema<IOrder>(
     tracking: { type: OrderTrackingSchema },
     trackingHistory: { type: [OrderTrackingEventSchema], default: undefined },
     managerComment: { type: String, trim: true, maxlength: 1000 },
+    userId: { type: String, index: true },
+    customerEmail: { type: String },
     telegramToken: { type: String, unique: true, sparse: true },
     telegramChatId: { type: Number },
     notifications: { type: [OrderNotificationSchema], default: undefined },

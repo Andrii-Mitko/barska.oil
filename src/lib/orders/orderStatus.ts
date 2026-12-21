@@ -33,3 +33,13 @@ export function isOrderStatus(value: unknown): value is OrderStatus {
     (ORDER_STATUSES as readonly string[]).includes(value)
   );
 }
+
+// Як статус бачить покупець у кабінеті
+export const CUSTOMER_ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  new: "Прийнято",
+  confirmed: "Підтверджено",
+  shipped: "Відправлено",
+  delivered: "Отримано",
+  cancelled: "Скасовано",
+  returned: "Повернено",
+};

@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { getClientIp } from "@/lib/http/getClientIp";
@@ -15,6 +15,8 @@ import {
 import { getNextOrderNumber } from "@/services/orderNumber";
 import { getTelegramStartUrl } from "@/lib/telegram/customerBot";
 import { isRateLimited } from "@/services/rateLimit";
+import { getSessionFromRequest } from "@/services/customerSession";
+import { notifyCustomer } from "@/services/customerNotifications";
 
 // Не більше 5 заявок за 10 хвилин з однієї IP-адреси
 const ORDER_LIMIT = 5;
@@ -65,7 +67,14 @@ export async function POST(request: Request) {
     // Ключ для кнопки «Стежити в Telegram»: випадковий, щоб не вгадати чужий
     const telegramToken = randomBytes(16).toString("base64url");
 
-    await Order.create({
+    // Замовлення з кабінету бачить покупець; листи — лише на підтверджену пошту
+    const session = await getSessionFromRequest(request).catch(() => null);
+    const userId = session?.user.id;
+    const customerEmail = session?.user.emailVerified
+      ? session.user.email
+      : undefined;
+
+    const order = await Order.create({
       orderNumber,
       customerName,
       phone,
@@ -75,6 +84,8 @@ export async function POST(request: Request) {
       totalSum,
       statusHistory: [{ status: "new", changedAt: new Date() }],
       telegramToken,
+      userId,
+      customerEmail,
     });
 
     await sendOrderNotification({
@@ -85,6 +96,11 @@ export async function POST(request: Request) {
       items,
       totalSum,
     });
+
+    if (customerEmail) {
+      // Лист надсилаємо вже після відповіді, щоб покупець не чекав
+      after(() => notifyCustomer(order.toObject(), "received"));
+    }
 
     return NextResponse.json(
       {

@@ -295,3 +295,16 @@
   height: 1px;
   overflow: hidden;
 }
+
+/* Підказка про вхід у кабінет над формою */
+.accountHint {
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.accountHint strong {
+  word-break: break-all;
+}

@@ -11,7 +11,7 @@ export const EMPTY_DELIVERY: NpDeliverySelection = {
   warehouse: null,
 };
 
-const savedDeliverySchema = z.object({
+export const deliverySelectionSchema = z.object({
   city: z
     .object({
       cityRef: z.string(),
@@ -42,7 +42,7 @@ export function readSavedDelivery(): NpDeliverySelection {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (!stored) return EMPTY_DELIVERY;
 
-    const parsed = savedDeliverySchema.safeParse(JSON.parse(stored));
+    const parsed = deliverySelectionSchema.safeParse(JSON.parse(stored));
     return parsed.success ? parsed.data : EMPTY_DELIVERY;
   } catch {
     return EMPTY_DELIVERY;

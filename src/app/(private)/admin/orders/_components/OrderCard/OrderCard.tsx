@@ -5,10 +5,11 @@ import { formatPhone } from "@/lib/phone/formatPhone";
 import type { CustomerNotificationType, IOrder } from "@/types/order";
 import OrderTtnField from "../OrderTtnField/OrderTtnField";
 import OrderCommentField from "../OrderCommentField/OrderCommentField";
-import OrderTrackingInfo from "../OrderTrackingInfo/OrderTrackingInfo";
+import OrderTrackingInfo from "@/components/orders/OrderTrackingInfo/OrderTrackingInfo";
 import styles from "./OrderCard.module.css";
 
 const NOTIFICATION_LABELS: Record<CustomerNotificationType, string> = {
+  received: "прийняття",
   confirmed: "підтвердження",
   shipped: "відправлення",
   ttn: "ТТН",
@@ -118,14 +119,19 @@ export default function OrderCard({ order }: OrderCardProps) {
         </p>
       )}
 
-      {order.telegramChatId && (
+      {(order.customerEmail || order.telegramChatId) && (
         <p className={styles.telegram}>
-          Стежить у Telegram
+          {[
+            order.customerEmail && `Кабінет: ${order.customerEmail}`,
+            order.telegramChatId && "Стежить у Telegram",
+          ]
+            .filter(Boolean)
+            .join(" · ")}
           {notifications.length > 0 &&
             ` · надіслано: ${notifications
               .map(
                 (notification) =>
-                  `${NOTIFICATION_LABELS[notification.type]} ${formatKyivDateTime(notification.sentAt, "short")}`,
+                  `${notification.channel === "email" ? "✉ " : ""}${NOTIFICATION_LABELS[notification.type]} ${formatKyivDateTime(notification.sentAt, "short")}`,
               )
               .join(", ")}`}
         </p>

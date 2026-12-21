@@ -13,11 +13,14 @@
     "seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
+    "@better-auth/mongo-adapter": "^1.7.31",
     "@hookform/resolvers": "^5.9.1",
     "@next/third-parties": "^16.5.3",
     "@vercel/analytics": "^2.0.1",
+    "better-auth": "^1.7.31",
     "cloudinary": "^2.11.0",
     "lucide-react": "^1.41.0",
+    "mongodb": "^7.9.1",
     "mongoose": "^9.13.6",
     "next": "16.5.3",
     "react": "19.2.8",

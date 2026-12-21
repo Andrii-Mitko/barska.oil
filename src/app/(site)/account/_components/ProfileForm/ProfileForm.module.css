@@ -1,0 +1,79 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.label {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.email {
+  font-weight: 600;
+  word-break: break-all;
+}
+
+.input {
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+  font-family: var(--font-body), sans-serif;
+  font-size: 16px;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--color-green);
+}
+
+.error {
+  font-size: 13px;
+  color: #a33229;
+}
+
+.formError {
+  padding: 12px 14px;
+  border: 1px solid #a33229;
+  background-color: #fdf3f2;
+  color: #a33229;
+  font-size: 14px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 4px;
+}
+
+.submit {
+  padding: 14px 28px;
+  border: none;
+  background-color: var(--color-green);
+  color: var(--color-white);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.submit:disabled {
+  opacity: 0.6;
+}
+
+.saved {
+  color: var(--color-green);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .submit:not(:disabled):hover {
+    background-color: var(--color-green-dark);
+  }
+}

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ShoppingCart, Menu, X } from "lucide-react";
+import { ShoppingCart, Menu, X, UserRound } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import styles from "./Header.module.css";
 
@@ -46,7 +46,22 @@ export default function Header() {
         </nav>
 
         <div className={styles.actions}>
-          <Link href="/cart" className={styles.cartLink} onClick={closeMenu}>
+          <Link
+            href="/account"
+            className={`${styles.cartLink} ${styles.accountLink}`}
+            onClick={closeMenu}
+            aria-label="Особистий кабінет"
+            title="Особистий кабінет"
+          >
+            <UserRound size={22} />
+          </Link>
+
+          <Link
+            href="/cart"
+            className={styles.cartLink}
+            onClick={closeMenu}
+            aria-label="Кошик"
+          >
             <ShoppingCart size={22} />
             {totalItems > 0 && (
               <span className={styles.cartBadge}>{totalItems}</span>
@@ -97,6 +112,13 @@ export default function Header() {
             onClick={closeMenu}
           >
             Контакти
+          </Link>
+          <Link
+            href="/account"
+            className={styles.mobileNavLink}
+            onClick={closeMenu}
+          >
+            Особистий кабінет
           </Link>
         </div>
       )}

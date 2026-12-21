@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,6 +14,10 @@ import {
   saveDelivery,
   toDeliveryInput,
 } from "@/lib/delivery/deliverySelection";
+import {
+  fetchCustomerProfile,
+  rememberCheckoutDetails,
+} from "@/lib/account/clientApi";
 import { formatDeliveryAddress } from "@/lib/delivery/formatDeliveryAddress";
 import {
   estimateCartWeightKg,
@@ -39,7 +43,13 @@ interface PlacedOrder {
   totalSum: number;
   deliveryAddress: string;
   telegramUrl: string | null;
+  fromAccount: boolean;
 }
+
+type AccountState =
+  | { status: "loading" }
+  | { status: "guest" }
+  | { status: "customer"; email: string };
 
 interface UnavailableResponseItem {
   productSlug: string;
@@ -107,16 +117,51 @@ export default function CartPage() {
   const [submitError, setSubmitError] = useState<SubmitError | null>(null);
   const [delivery, setDelivery] =
     useState<NpDeliverySelection>(readSavedDelivery);
+  const [account, setAccount] = useState<AccountState>({ status: "loading" });
 
   const {
     register,
     handleSubmit,
     setValue,
+    getValues,
     formState: { errors, isSubmitting, isSubmitted },
   } = useForm<CheckoutInput>({
     resolver: zodResolver(checkoutSchema),
     defaultValues: { delivery: toDeliveryInput(delivery) },
   });
+
+  // Покупець увійшов у кабінет — підставляємо його дані в порожні поля
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchCustomerProfile(controller.signal).then((profile) => {
+      if (profile === undefined) return;
+
+      if (!profile) {
+        setAccount({ status: "guest" });
+        return;
+      }
+
+      setAccount({ status: "customer", email: profile.email });
+
+      if (!getValues("customerName") && profile.name) {
+        setValue("customerName", profile.name);
+      }
+
+      if (!getValues("phone") && profile.phone) {
+        setValue("phone", profile.phone);
+      }
+
+      // Вибір у цьому браузері важливіший за збережений у кабінеті
+      if (!readSavedDelivery().warehouse && profile.delivery?.warehouse) {
+        setDelivery(profile.delivery);
+        saveDelivery(profile.delivery);
+        setValue("delivery", toDeliveryInput(profile.delivery));
+      }
+    });
+
+    return () => controller.abort();
+  }, [getValues, setValue]);
 
   const cartWeightKg = estimateCartWeightKg(items);
 
@@ -186,11 +231,22 @@ export default function CartPage() {
       const responseData: unknown = await response.json().catch(() => null);
 
       if (response.ok) {
+        const fromAccount = account.status === "customer";
+
+        if (fromAccount) {
+          rememberCheckoutDetails({
+            name: data.customerName,
+            phone: data.phone,
+            delivery,
+          });
+        }
+
         setPlacedOrder({
           orderNumber: readNumberField(responseData, "orderNumber"),
           totalSum: readNumberField(responseData, "totalSum") ?? totalSum,
           deliveryAddress: formatDeliveryAddress(data.delivery),
           telegramUrl: readTelegramUrl(responseData),
+          fromAccount,
         });
         clearCart();
         window.scrollTo({ top: 0 });
@@ -272,6 +328,15 @@ export default function CartPage() {
                   прибуде у відділення.
                 </p>
               </div>
+            )}
+            {placedOrder.fromAccount && (
+              <p className={styles.successText}>
+                Статус і відстеження посилки — у розділі{" "}
+                <Link href="/account/orders" className={styles.callLink}>
+                  «Мої замовлення»
+                </Link>
+                .
+              </p>
             )}
             <Link href="/catalog" className={styles.backLink}>
               Повернутися до каталогу
@@ -373,6 +438,27 @@ export default function CartPage() {
         <p className={styles.total}>Разом: {totalSum} ₴</p>
 
         <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
+          {account.status === "guest" && (
+            <p className={styles.accountHint}>
+              Маєте кабінет?{" "}
+              <Link href="/account/login?next=/cart" className={styles.callLink}>
+                Увійдіть
+              </Link>{" "}
+              — підставимо ваші дані, а замовлення з&apos;явиться в «Моїх
+              замовленнях». Можна й без входу.
+            </p>
+          )}
+          {account.status === "customer" && (
+            <p className={styles.accountHint}>
+              Ви увійшли як <strong>{account.email}</strong>. Замовлення
+              з&apos;явиться в{" "}
+              <Link href="/account/orders" className={styles.callLink}>
+                кабінеті
+              </Link>
+              .
+            </p>
+          )}
+
           <div className={styles.field}>
             <label className={styles.label} htmlFor="customerName">
               ПІБ

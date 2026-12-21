@@ -64,7 +64,7 @@ export default function OrderFilters({
           type="search"
           name="q"
           defaultValue={query}
-          placeholder="№, телефон, ім'я або ТТН"
+          placeholder="№, телефон, ім'я, пошта або ТТН"
           aria-label="Пошук замовлень"
         />
         <button type="submit" className={styles.searchButton}>

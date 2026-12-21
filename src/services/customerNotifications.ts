@@ -1,8 +1,14 @@
 import { Order } from "@/models/Order";
 import { callTelegram } from "@/lib/telegram/customerBot";
-import { SITE_NAME } from "@/lib/seo/config";
+import { sendEmail, isEmailConfigured } from "@/lib/email/sendEmail";
+import { buildEmail } from "@/lib/email/emailLayout";
+import { SITE_NAME, SITE_URL } from "@/lib/seo/config";
 import { SHOP_PHONE_DISPLAY } from "@/lib/shop/contacts";
-import type { CustomerNotificationType, IOrder } from "@/types/order";
+import type {
+  CustomerNotificationType,
+  IOrder,
+  NotificationChannel,
+} from "@/types/order";
 
 export type NotifiableOrder = Pick<
   IOrder,
@@ -13,18 +19,26 @@ export type NotifiableOrder = Pick<
   | "delivery"
   | "deliveryAddress"
   | "telegramChatId"
+  | "customerEmail"
 >;
 
 export const NOTIFIABLE_FIELDS =
-  "orderNumber totalSum ttn delivery deliveryAddress telegramChatId";
+  "orderNumber totalSum ttn delivery deliveryAddress telegramChatId customerEmail";
 
 // Ці повідомлення надсилаємо один раз. ТТН — щоразу, коли її змінили.
 const ONCE_ONLY: CustomerNotificationType[] = [
+  "received",
   "confirmed",
   "shipped",
   "arrived",
   "delivered",
   "cancelled",
+];
+
+// «Прийнято» в Telegram не шлемо: покупець підписується вже після замовлення
+const TELEGRAM_TYPES: CustomerNotificationType[] = [
+  ...ONCE_ONLY.filter((type) => type !== "received"),
+  "ttn",
 ];
 
 function trackingLine(ttn: string): string {
@@ -39,6 +53,8 @@ export function buildNotificationText(
   const place = order.delivery?.warehouseName ?? order.deliveryAddress;
 
   switch (type) {
+    case "received":
+      return `🛒 Замовлення ${number} прийнято.\nСума: ${order.totalSum} ₴.\nДоставка: ${order.deliveryAddress}\nМи зателефонуємо, щоб підтвердити замовлення.`;
     case "confirmed":
       return `✅ Замовлення ${number} підтверджено.\nСума: ${order.totalSum} ₴. Готуємо до відправлення.`;
     case "shipped":
@@ -56,60 +72,142 @@ export function buildNotificationText(
   }
 }
 
+const EMAIL_SUBJECTS: Record<CustomerNotificationType, string> = {
+  received: "прийнято",
+  confirmed: "підтверджено",
+  shipped: "відправлено",
+  ttn: "номер ТТН",
+  arrived: "прибуло у відділення",
+  delivered: "отримано",
+  cancelled: "скасовано",
+};
+
+// Записи без каналу — з часів, коли були лише повідомлення в Telegram
+function channelFilter(channel: NotificationChannel) {
+  return channel === "telegram" ? { $in: ["telegram", null] } : "email";
+}
+
+/** true — можна надсилати: запис зарезервовано, і ніхто інший його не надішле */
+async function reserve(
+  order: NotifiableOrder,
+  type: CustomerNotificationType,
+  channel: NotificationChannel,
+  sentAt: Date,
+): Promise<boolean> {
+  const entry = { type, channel, sentAt };
+
+  if (!ONCE_ONLY.includes(type)) {
+    await Order.updateOne(
+      { _id: order._id },
+      { $push: { notifications: entry } },
+    );
+    return true;
+  }
+
+  const reserved = await Order.updateOne(
+    {
+      _id: order._id,
+      notifications: {
+        $not: { $elemMatch: { type, channel: channelFilter(channel) } },
+      },
+    },
+    { $push: { notifications: entry } },
+  );
+
+  return reserved.modifiedCount === 1;
+}
+
+async function release(
+  order: NotifiableOrder,
+  type: CustomerNotificationType,
+  channel: NotificationChannel,
+  sentAt: Date,
+  unsubscribeTelegram = false,
+): Promise<void> {
+  await Order.updateOne(
+    { _id: order._id },
+    {
+      $pull: { notifications: { type, channel, sentAt } },
+      ...(unsubscribeTelegram ? { $unset: { telegramChatId: 1 } } : {}),
+    },
+  );
+}
+
+async function notifyTelegram(
+  order: NotifiableOrder,
+  type: CustomerNotificationType,
+): Promise<void> {
+  if (!order.telegramChatId || !TELEGRAM_TYPES.includes(type)) return;
+
+  const sentAt = new Date();
+  if (!(await reserve(order, type, "telegram", sentAt))) return;
+
+  const result = await callTelegram("sendMessage", {
+    chat_id: order.telegramChatId,
+    text: buildNotificationText(order, type),
+    link_preview_options: { is_disabled: true },
+  });
+
+  if (result.ok) return;
+
+  console.error(
+    `Telegram ${type} для замовлення ${order.orderNumber}:`,
+    result.status,
+    result.description,
+  );
+
+  // Не вийшло — прибираємо запис, щоб спробувати наступного разу.
+  // 403 — покупець заблокував бота: більше не пишемо.
+  await release(order, type, "telegram", sentAt, result.status === 403);
+}
+
+async function notifyEmail(
+  order: NotifiableOrder,
+  type: CustomerNotificationType,
+): Promise<void> {
+  if (!order.customerEmail || !isEmailConfigured()) return;
+
+  const sentAt = new Date();
+  if (!(await reserve(order, type, "email", sentAt))) return;
+
+  const number = order.orderNumber ? `№${order.orderNumber}` : "";
+  const subject = `Замовлення ${number} — ${EMAIL_SUBJECTS[type]}`;
+  const { html, text } = buildEmail(subject, [
+    buildNotificationText(order, type),
+    `Усі ваші замовлення: ${SITE_URL}/account/orders`,
+  ]);
+
+  try {
+    await sendEmail({ to: order.customerEmail, subject, html, text });
+  } catch (error) {
+    console.error(`Email ${type} для замовлення ${order.orderNumber}:`, error);
+    await release(order, type, "email", sentAt);
+  }
+}
+
 /**
- * Пише покупцю в Telegram, якщо він підписався. Спершу резервує запис
- * у notifications, тож два одночасні запуски не надішлють повідомлення двічі.
+ * Повідомляє покупця всіма доступними каналами: Telegram, якщо підписався,
+ * і лист, якщо замовлення з кабінету з підтвердженою поштою.
  * Помилки не ламають збереження замовлення.
  */
 export async function notifyCustomer(
   order: NotifiableOrder,
   type: CustomerNotificationType,
 ): Promise<void> {
-  if (!order.telegramChatId) return;
   if (type === "ttn" && !order.ttn) return;
 
-  const entry = { type, sentAt: new Date() };
+  const results = await Promise.allSettled([
+    notifyTelegram(order, type),
+    notifyEmail(order, type),
+  ]);
 
-  try {
-    if (ONCE_ONLY.includes(type)) {
-      const reserved = await Order.updateOne(
-        { _id: order._id, "notifications.type": { $ne: type } },
-        { $push: { notifications: entry } },
-      );
-
-      if (reserved.modifiedCount === 0) return;
-    } else {
-      await Order.updateOne(
-        { _id: order._id },
-        { $push: { notifications: entry } },
+  for (const result of results) {
+    if (result.status === "rejected") {
+      console.error(
+        `Сповіщення ${type} для замовлення ${order.orderNumber}:`,
+        result.reason,
       );
     }
-
-    const result = await callTelegram("sendMessage", {
-      chat_id: order.telegramChatId,
-      text: buildNotificationText(order, type),
-      link_preview_options: { is_disabled: true },
-    });
-
-    if (result.ok) return;
-
-    console.error(
-      `Telegram ${type} для замовлення ${order.orderNumber}:`,
-      result.status,
-      result.description,
-    );
-
-    // Не вийшло — прибираємо запис, щоб спробувати наступного разу
-    await Order.updateOne(
-      { _id: order._id },
-      {
-        $pull: { notifications: { type, sentAt: entry.sentAt } },
-        // 403 — покупець заблокував бота: більше не пишемо
-        ...(result.status === 403 ? { $unset: { telegramChatId: 1 } } : {}),
-      },
-    );
-  } catch (error) {
-    console.error(`Telegram ${type} для замовлення ${order.orderNumber}:`, error);
   }
 }
 
