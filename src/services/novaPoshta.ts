@@ -2,6 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import type {
   NpSettlement,
+  NpTrackingStatus,
   NpWarehouse,
   WarehouseKind,
 } from "@/types/novaPoshta";
@@ -13,6 +14,8 @@ const DAY_SECONDS = 24 * 60 * 60;
 
 const MAX_SETTLEMENTS = 15;
 const MAX_WAREHOUSES = 100;
+// Стільки ТТН НП приймає в одному запиті трекінгу
+const TRACKING_BATCH_SIZE = 100;
 
 // Довідник типів складів НП (Address.getWarehouseTypes)
 const WAREHOUSE_TYPE = {
@@ -62,8 +65,18 @@ interface RawWarehouse {
   DenyToSelect: string;
 }
 
+interface RawTrackingDocument {
+  Number: string;
+  StatusCode: string;
+  Status: string;
+  ScheduledDeliveryDate: string;
+}
+
+type NpModel = "Address" | "TrackingDocument";
+
 async function request<T>(
   apiKey: string,
+  modelName: NpModel,
   calledMethod: string,
   methodProperties: Record<string, unknown>,
 ): Promise<T[]> {
@@ -72,7 +85,7 @@ async function request<T>(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       apiKey,
-      modelName: "Address",
+      modelName,
       calledMethod,
       methodProperties,
     }),
@@ -103,8 +116,9 @@ function wait(ms: number): Promise<void> {
 }
 
 // НП не пропускає кілька одночасних запитів з одним ключем,
-// а довідники віддає і без ключа. Тому: з ключем → без ключа → ще раз.
-async function callAddressApi<T>(
+// а довідники й трекінг віддає і без ключа. Тому: з ключем → без ключа → ще раз.
+async function callNovaPoshta<T>(
+  modelName: NpModel,
   calledMethod: string,
   methodProperties: Record<string, unknown>,
 ): Promise<T[]> {
@@ -112,7 +126,7 @@ async function callAddressApi<T>(
 
   if (apiKey) {
     try {
-      return await request<T>(apiKey, calledMethod, methodProperties);
+      return await request<T>(apiKey, modelName, calledMethod, methodProperties);
     } catch (error) {
       if (!(error instanceof NovaPoshtaError)) throw error;
       console.warn(`Nova Poshta ${calledMethod} з ключем: ${error.message}`);
@@ -120,12 +134,19 @@ async function callAddressApi<T>(
   }
 
   try {
-    return await request<T>("", calledMethod, methodProperties);
+    return await request<T>("", modelName, calledMethod, methodProperties);
   } catch (error) {
     if (!(error instanceof NovaPoshtaError)) throw error;
     await wait(RETRY_DELAY_MS);
-    return request<T>("", calledMethod, methodProperties);
+    return request<T>("", modelName, calledMethod, methodProperties);
   }
+}
+
+function callAddressApi<T>(
+  calledMethod: string,
+  methodProperties: Record<string, unknown>,
+): Promise<T[]> {
+  return callNovaPoshta<T>("Address", calledMethod, methodProperties);
 }
 
 function normalizeText(text: string): string {
@@ -310,3 +331,55 @@ export const getWarehouseByRef = unstable_cache(
   ["np-warehouse"],
   { revalidate: DAY_SECONDS },
 );
+
+// "24-12-2026 13:00:00" → "24.12.2026 13:00"
+function formatNpDate(value: string): string | null {
+  const match = /^(\d{2})[.-](\d{2})[.-](\d{4})(?:\s+(\d{2}):(\d{2}))?/.exec(
+    value.trim(),
+  );
+
+  if (!match) return null;
+
+  const [, day, month, year, hours, minutes] = match;
+  const date = `${day}.${month}.${year}`;
+  return hours ? `${date} ${hours}:${minutes}` : date;
+}
+
+/**
+ * Поточний статус посилок у НП. Телефон одержувача дає повнішу відповідь.
+ * Живі дані, тому без кешу.
+ */
+export async function getTrackingStatuses(
+  documents: { ttn: string; phone: string }[],
+): Promise<NpTrackingStatus[]> {
+  const statuses: NpTrackingStatus[] = [];
+
+  for (let start = 0; start < documents.length; start += TRACKING_BATCH_SIZE) {
+    const batch = documents.slice(start, start + TRACKING_BATCH_SIZE);
+
+    const rawList = await callNovaPoshta<RawTrackingDocument>(
+      "TrackingDocument",
+      "getStatusDocuments",
+      {
+        Documents: batch.map(({ ttn, phone }) => ({
+          DocumentNumber: ttn,
+          Phone: phone.replace(/\D/g, ""),
+        })),
+      },
+    );
+
+    for (const raw of rawList) {
+      const statusCode = Number(raw.StatusCode);
+      if (!raw.Number || Number.isNaN(statusCode)) continue;
+
+      statuses.push({
+        ttn: raw.Number,
+        statusCode,
+        status: raw.Status,
+        scheduledDeliveryDate: formatNpDate(raw.ScheduledDeliveryDate ?? ""),
+      });
+    }
+  }
+
+  return statuses;
+}

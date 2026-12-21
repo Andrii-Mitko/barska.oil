@@ -114,7 +114,7 @@ export async function updateOrder(
 ): Promise<IOrder | null> {
   await migrateLegacyStatuses();
 
-  const current = await Order.findById(id).select("status").lean();
+  const current = await Order.findById(id).select("status ttn").lean();
   if (!current) return null;
 
   let nextStatus = changes.status;
@@ -128,11 +128,19 @@ export async function updateOrder(
   }
 
   const set: Partial<Pick<IOrder, "status" | "ttn" | "managerComment">> = {};
-  const unset: Partial<Record<"ttn" | "managerComment", 1>> = {};
+  const unset: Partial<
+    Record<"ttn" | "managerComment" | "tracking" | "trackingHistory", 1>
+  > = {};
 
   if (changes.ttn !== undefined) {
     if (changes.ttn) set.ttn = changes.ttn;
     else unset.ttn = 1;
+
+    // Інша ТТН — інша посилка: старий трекінг більше не про неї
+    if (changes.ttn !== (current.ttn ?? "")) {
+      unset.tracking = 1;
+      unset.trackingHistory = 1;
+    }
   }
 
   if (changes.managerComment !== undefined) {

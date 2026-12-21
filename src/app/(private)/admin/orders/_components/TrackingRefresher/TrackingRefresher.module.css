@@ -1,0 +1,32 @@
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+  font-size: 14px;
+}
+
+.text {
+  color: var(--color-muted);
+}
+
+.error {
+  color: #a33229;
+}
+
+.button {
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  color: var(--color-green);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.button:disabled {
+  color: var(--color-muted);
+  cursor: wait;
+}

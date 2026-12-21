@@ -3,6 +3,7 @@ import { isOrderStatus } from "@/lib/orders/orderStatus";
 import { getAdminOrders } from "@/services/adminOrders";
 import OrderFilters from "./_components/OrderFilters/OrderFilters";
 import OrderCard from "./_components/OrderCard/OrderCard";
+import TrackingRefresher from "./_components/TrackingRefresher/TrackingRefresher";
 import styles from "./orders.module.css";
 
 export const dynamic = "force-dynamic";
@@ -27,6 +28,8 @@ export default async function AdminOrdersPage({
       <h1 className={styles.title}>Заявки</h1>
 
       <OrderFilters status={status} query={query} counts={counts} />
+
+      {counts.shipped > 0 && <TrackingRefresher />}
 
       {orders.length === 0 ? (
         <p className={styles.empty}>

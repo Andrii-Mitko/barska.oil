@@ -46,6 +46,26 @@ const OrderStatusChangeSchema = new Schema(
   { _id: false },
 );
 
+const OrderTrackingSchema = new Schema(
+  {
+    statusCode: { type: Number, required: true },
+    status: { type: String, required: true },
+    scheduledDeliveryDate: { type: String },
+    checkedAt: { type: Date, required: true },
+    changedAt: { type: Date, required: true },
+  },
+  { _id: false },
+);
+
+const OrderTrackingEventSchema = new Schema(
+  {
+    statusCode: { type: Number, required: true },
+    status: { type: String, required: true },
+    at: { type: Date, required: true },
+  },
+  { _id: false },
+);
+
 const OrderSchema = new Schema<IOrder>(
   {
     // У старих заявок номера немає, тому sparse
@@ -64,6 +84,9 @@ const OrderSchema = new Schema<IOrder>(
     },
     statusHistory: { type: [OrderStatusChangeSchema], default: undefined },
     ttn: { type: String, trim: true },
+    // Що каже Нова Пошта про посилку: поточний статус і наша історія змін
+    tracking: { type: OrderTrackingSchema },
+    trackingHistory: { type: [OrderTrackingEventSchema], default: undefined },
     managerComment: { type: String, trim: true, maxlength: 1000 },
   },
   { timestamps: true },

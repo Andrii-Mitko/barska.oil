@@ -1,0 +1,68 @@
+.tracking {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--color-border);
+  background-color: var(--color-cream);
+}
+
+.status {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.prefix {
+  font-weight: 400;
+  color: var(--color-muted);
+}
+
+.progress {
+  color: #92400e;
+}
+
+.arrived {
+  color: #166534;
+}
+
+.delivered {
+  color: #115e59;
+}
+
+.problem {
+  color: #b91c1c;
+}
+
+.hint {
+  font-size: 13px;
+  color: #b91c1c;
+}
+
+.meta {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.history {
+  font-size: 13px;
+}
+
+.summary {
+  color: var(--color-green);
+  cursor: pointer;
+}
+
+.events {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding-left: 18px;
+  line-height: 1.4;
+}
+
+.eventTime {
+  color: var(--color-muted);
+  white-space: nowrap;
+}

@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { updateOrder } from "@/services/adminOrders";
+import { refreshOrderTracking } from "@/services/orderTracking";
 import { orderUpdateSchema } from "@/validations/adminOrder.schema";
 
 export async function PATCH(
@@ -41,6 +42,13 @@ export async function PATCH(
       return NextResponse.json(
         { error: "Замовлення не знайдено" },
         { status: 404 },
+      );
+    }
+
+    // Нова ТТН — одразу питаємо НП. Не вийшло — не страшно, перевіримо пізніше
+    if (parsed.data.ttn) {
+      await refreshOrderTracking(id).catch((error: unknown) =>
+        console.error("Tracking after TTN save:", error),
       );
     }
 

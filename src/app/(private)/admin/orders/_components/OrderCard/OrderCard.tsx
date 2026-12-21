@@ -5,6 +5,7 @@ import { formatPhone } from "@/lib/phone/formatPhone";
 import type { IOrder } from "@/types/order";
 import OrderTtnField from "../OrderTtnField/OrderTtnField";
 import OrderCommentField from "../OrderCommentField/OrderCommentField";
+import OrderTrackingInfo from "../OrderTrackingInfo/OrderTrackingInfo";
 import styles from "./OrderCard.module.css";
 
 interface OrderCardProps {
@@ -83,6 +84,13 @@ export default function OrderCard({ order }: OrderCardProps) {
           status={order.status}
         />
       </div>
+
+      {order.ttn && order.tracking && (
+        <OrderTrackingInfo
+          tracking={order.tracking}
+          history={order.trackingHistory ?? []}
+        />
+      )}
 
       <OrderCommentField
         orderId={orderId}

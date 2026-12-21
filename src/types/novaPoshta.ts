@@ -23,3 +23,10 @@ export interface NpDeliverySelection {
   kind: WarehouseKind;
   warehouse: NpWarehouse | null;
 }
+
+export interface NpTrackingStatus {
+  ttn: string;
+  statusCode: number;
+  status: string;
+  scheduledDeliveryDate: string | null;
+}

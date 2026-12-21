@@ -34,6 +34,20 @@ export interface OrderDelivery {
   warehouseKind: WarehouseKind;
 }
 
+export interface OrderTracking {
+  statusCode: number;
+  status: string;
+  scheduledDeliveryDate?: string | null;
+  checkedAt: Date;
+  changedAt: Date;
+}
+
+export interface OrderTrackingEvent {
+  statusCode: number;
+  status: string;
+  at: Date;
+}
+
 export interface IOrder {
   _id: string;
   orderNumber?: number;
@@ -46,6 +60,8 @@ export interface IOrder {
   status: OrderStatus;
   statusHistory?: OrderStatusChange[];
   ttn?: string;
+  tracking?: OrderTracking;
+  trackingHistory?: OrderTrackingEvent[];
   managerComment?: string;
   createdAt: Date;
   updatedAt: Date;
