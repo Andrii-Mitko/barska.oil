@@ -48,6 +48,18 @@ export interface OrderTrackingEvent {
   at: Date;
 }
 
+export type CustomerNotificationType =
+  | "confirmed"
+  | "shipped"
+  | "ttn"
+  | "arrived"
+  | "cancelled";
+
+export interface OrderNotification {
+  type: CustomerNotificationType;
+  sentAt: Date;
+}
+
 export interface IOrder {
   _id: string;
   orderNumber?: number;
@@ -63,6 +75,10 @@ export interface IOrder {
   tracking?: OrderTracking;
   trackingHistory?: OrderTrackingEvent[];
   managerComment?: string;
+  // Підписка покупця на сповіщення в Telegram
+  telegramToken?: string;
+  telegramChatId?: number;
+  notifications?: OrderNotification[];
   createdAt: Date;
   updatedAt: Date;
 }

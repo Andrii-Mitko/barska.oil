@@ -1,0 +1,1 @@
+export const SHOP_PHONE_DISPLAY = "+380 67 740 71 35";

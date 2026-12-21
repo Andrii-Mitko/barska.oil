@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { connectToDatabase } from "@/lib/db/mongodb";
@@ -12,6 +13,7 @@ import {
   DeliveryValidationError,
 } from "@/services/orderDelivery";
 import { getNextOrderNumber } from "@/services/orderNumber";
+import { getTelegramStartUrl } from "@/lib/telegram/customerBot";
 import { isRateLimited } from "@/services/rateLimit";
 
 // Не більше 5 заявок за 10 хвилин з однієї IP-адреси
@@ -60,6 +62,8 @@ export async function POST(request: Request) {
     const delivery = await verifyDelivery(parsed.data.delivery);
     const deliveryAddress = formatDeliveryAddress(delivery);
     const orderNumber = await getNextOrderNumber();
+    // Ключ для кнопки «Стежити в Telegram»: випадковий, щоб не вгадати чужий
+    const telegramToken = randomBytes(16).toString("base64url");
 
     await Order.create({
       orderNumber,
@@ -70,6 +74,7 @@ export async function POST(request: Request) {
       items,
       totalSum,
       statusHistory: [{ status: "new", changedAt: new Date() }],
+      telegramToken,
     });
 
     await sendOrderNotification({
@@ -81,7 +86,14 @@ export async function POST(request: Request) {
       totalSum,
     });
 
-    return NextResponse.json({ orderNumber, totalSum }, { status: 201 });
+    return NextResponse.json(
+      {
+        orderNumber,
+        totalSum,
+        telegramUrl: getTelegramStartUrl(telegramToken),
+      },
+      { status: 201 },
+    );
   } catch (error) {
     if (error instanceof OrderPricingError) {
       return NextResponse.json(

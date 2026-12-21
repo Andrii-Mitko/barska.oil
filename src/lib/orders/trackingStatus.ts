@@ -8,6 +8,10 @@ const PROBLEM_CODES = new Set([2, 3, 105, 111]);
 
 export const TTN_NOT_FOUND_CODE = 3;
 
+export function isArrivedCode(statusCode: number): boolean {
+  return ARRIVED_CODES.has(statusCode);
+}
+
 export type TrackingTone = "progress" | "arrived" | "delivered" | "problem";
 
 export function getTrackingTone(statusCode: number): TrackingTone {

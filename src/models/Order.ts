@@ -66,6 +66,18 @@ const OrderTrackingEventSchema = new Schema(
   { _id: false },
 );
 
+const OrderNotificationSchema = new Schema(
+  {
+    type: {
+      type: String,
+      enum: ["confirmed", "shipped", "ttn", "arrived", "cancelled"],
+      required: true,
+    },
+    sentAt: { type: Date, required: true },
+  },
+  { _id: false },
+);
+
 const OrderSchema = new Schema<IOrder>(
   {
     // У старих заявок номера немає, тому sparse
@@ -88,6 +100,9 @@ const OrderSchema = new Schema<IOrder>(
     tracking: { type: OrderTrackingSchema },
     trackingHistory: { type: [OrderTrackingEventSchema], default: undefined },
     managerComment: { type: String, trim: true, maxlength: 1000 },
+    telegramToken: { type: String, unique: true, sparse: true },
+    telegramChatId: { type: Number },
+    notifications: { type: [OrderNotificationSchema], default: undefined },
   },
   { timestamps: true },
 );

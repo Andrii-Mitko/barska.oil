@@ -182,6 +182,35 @@
   margin-top: 12px;
 }
 
+.telegramBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.telegramButton {
+  padding: 12px 20px;
+  border-radius: 6px;
+  background-color: #1a73a8;
+  color: var(--color-white);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.telegramHint {
+  max-width: 360px;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+@media (hover: hover) {
+  .telegramButton:hover {
+    background-color: #156090;
+  }
+}
+
 .subtotalBlock {
   display: flex;
   flex-direction: column;

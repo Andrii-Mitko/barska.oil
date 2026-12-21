@@ -3,6 +3,10 @@ import { Order } from "@/models/Order";
 import { ORDER_STATUSES } from "@/lib/orders/orderStatus";
 import type { IOrder, OrderStatus } from "@/types/order";
 import type { OrderUpdate } from "@/validations/adminOrder.schema";
+import {
+  notifyCustomer,
+  type NotifiableOrder,
+} from "@/services/customerNotifications";
 
 const MAX_ORDERS = 100;
 
@@ -162,10 +166,36 @@ export async function updateOrder(
   if (Object.keys(set).length > 0) update.$set = set;
   if (Object.keys(unset).length > 0) update.$unset = unset;
 
-  const updated = await Order.findByIdAndUpdate(id, update, {
+  const updated = (await Order.findByIdAndUpdate(id, update, {
     returnDocument: "after",
     runValidators: true,
-  }).lean();
+  }).lean()) as unknown as IOrder | null;
 
-  return updated as unknown as IOrder | null;
+  if (updated) {
+    await notifyAboutChanges(updated, {
+      newStatus: statusChanged ? nextStatus : undefined,
+      ttnChanged: Boolean(changes.ttn) && changes.ttn !== (current.ttn ?? ""),
+    });
+  }
+
+  return updated;
+}
+
+async function notifyAboutChanges(
+  order: NotifiableOrder & Pick<IOrder, "status">,
+  { newStatus, ttnChanged }: { newStatus?: OrderStatus; ttnChanged: boolean },
+): Promise<void> {
+  if (
+    newStatus === "confirmed" ||
+    newStatus === "shipped" ||
+    newStatus === "cancelled"
+  ) {
+    await notifyCustomer(order, newStatus);
+    return;
+  }
+
+  // ТТН додали чи виправили вже після відправлення
+  if (ttnChanged && order.status === "shipped") {
+    await notifyCustomer(order, "ttn");
+  }
 }

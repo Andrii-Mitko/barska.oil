@@ -2,11 +2,19 @@ import OrderStatusSelect from "@/components/admin/OrderStatusSelect/OrderStatusS
 import { formatKyivDateTime } from "@/lib/date/formatKyivDateTime";
 import { ORDER_STATUS_LABELS } from "@/lib/orders/orderStatus";
 import { formatPhone } from "@/lib/phone/formatPhone";
-import type { IOrder } from "@/types/order";
+import type { CustomerNotificationType, IOrder } from "@/types/order";
 import OrderTtnField from "../OrderTtnField/OrderTtnField";
 import OrderCommentField from "../OrderCommentField/OrderCommentField";
 import OrderTrackingInfo from "../OrderTrackingInfo/OrderTrackingInfo";
 import styles from "./OrderCard.module.css";
+
+const NOTIFICATION_LABELS: Record<CustomerNotificationType, string> = {
+  confirmed: "підтвердження",
+  shipped: "відправлення",
+  ttn: "ТТН",
+  arrived: "прибуття",
+  cancelled: "скасування",
+};
 
 interface OrderCardProps {
   order: IOrder;
@@ -15,6 +23,7 @@ interface OrderCardProps {
 export default function OrderCard({ order }: OrderCardProps) {
   const orderId = String(order._id);
   const history = order.statusHistory ?? [];
+  const notifications = order.notifications ?? [];
 
   return (
     <article className={styles.card}>
@@ -105,6 +114,19 @@ export default function OrderCard({ order }: OrderCardProps) {
                 `${ORDER_STATUS_LABELS[change.status]} ${formatKyivDateTime(change.changedAt, "short")}`,
             )
             .join(" → ")}
+        </p>
+      )}
+
+      {order.telegramChatId && (
+        <p className={styles.telegram}>
+          Стежить у Telegram
+          {notifications.length > 0 &&
+            ` · надіслано: ${notifications
+              .map(
+                (notification) =>
+                  `${NOTIFICATION_LABELS[notification.type]} ${formatKyivDateTime(notification.sentAt, "short")}`,
+              )
+              .join(", ")}`}
         </p>
       )}
     </article>

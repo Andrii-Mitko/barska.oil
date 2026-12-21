@@ -1,7 +1,15 @@
 import type { AnyBulkWriteOperation, QueryFilter } from "mongoose";
 import { Order } from "@/models/Order";
 import { getTrackingStatuses } from "@/services/novaPoshta";
-import { orderStatusFromTracking } from "@/lib/orders/trackingStatus";
+import {
+  isArrivedCode,
+  orderStatusFromTracking,
+} from "@/lib/orders/trackingStatus";
+import {
+  NOTIFIABLE_FIELDS,
+  notifyCustomer,
+  type NotifiableOrder,
+} from "@/services/customerNotifications";
 import type { IOrder } from "@/types/order";
 
 const RECHECK_AFTER_MS = 15 * 60 * 1000;
@@ -14,12 +22,10 @@ export interface TrackingRunResult {
   changed: number;
 }
 
-type TrackableOrder = Pick<
-  IOrder,
-  "_id" | "ttn" | "phone" | "status" | "tracking"
->;
+type TrackableOrder = NotifiableOrder &
+  Pick<IOrder, "phone" | "status" | "tracking">;
 
-const TRACKABLE_FIELDS = "ttn phone status tracking";
+const TRACKABLE_FIELDS = `phone status tracking ${NOTIFIABLE_FIELDS}`;
 
 async function applyTracking(
   orders: TrackableOrder[],
@@ -37,6 +43,7 @@ async function applyTracking(
 
   const now = new Date();
   const operations: AnyBulkWriteOperation<IOrder>[] = [];
+  const arrivedOrders: TrackableOrder[] = [];
   let changed = 0;
 
   for (const order of withTtn) {
@@ -57,6 +64,10 @@ async function applyTracking(
       "tracking.checkedAt": now,
     };
     const push: Record<string, unknown> = {};
+
+    if (trackingChanged && isArrivedCode(tracking.statusCode)) {
+      arrivedOrders.push(order);
+    }
 
     if (trackingChanged) {
       set["tracking.changedAt"] = now;
@@ -88,6 +99,10 @@ async function applyTracking(
 
   if (operations.length > 0) {
     await Order.bulkWrite(operations);
+  }
+
+  for (const order of arrivedOrders) {
+    await notifyCustomer(order, "arrived");
   }
 
   return { checked: withTtn.length, changed };

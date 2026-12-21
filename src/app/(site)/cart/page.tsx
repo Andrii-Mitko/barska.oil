@@ -38,6 +38,7 @@ interface PlacedOrder {
   orderNumber: number | null;
   totalSum: number;
   deliveryAddress: string;
+  telegramUrl: string | null;
 }
 
 interface UnavailableResponseItem {
@@ -65,6 +66,17 @@ function readUnavailableSlugs(data: unknown): string[] {
         typeof (item as UnavailableResponseItem).productSlug === "string",
     )
     .map((item) => item.productSlug);
+}
+
+function readTelegramUrl(data: unknown): string | null {
+  if (typeof data !== "object" || data === null || !("telegramUrl" in data)) {
+    return null;
+  }
+
+  const url = (data as Record<string, unknown>).telegramUrl;
+  return typeof url === "string" && url.startsWith("https://t.me/")
+    ? url
+    : null;
 }
 
 function readNumberField(data: unknown, field: string): number | null {
@@ -178,6 +190,7 @@ export default function CartPage() {
           orderNumber: readNumberField(responseData, "orderNumber"),
           totalSum: readNumberField(responseData, "totalSum") ?? totalSum,
           deliveryAddress: formatDeliveryAddress(data.delivery),
+          telegramUrl: readTelegramUrl(responseData),
         });
         clearCart();
         window.scrollTo({ top: 0 });
@@ -244,6 +257,22 @@ export default function CartPage() {
             <p className={styles.successText}>
               Ми зателефонуємо, щоб підтвердити замовлення.
             </p>
+            {placedOrder.telegramUrl && (
+              <div className={styles.telegramBox}>
+                <a
+                  className={styles.telegramButton}
+                  href={placedOrder.telegramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Стежити за замовленням у Telegram
+                </a>
+                <p className={styles.telegramHint}>
+                  Надішлемо підтвердження, номер ТТН і повідомимо, коли посилка
+                  прибуде у відділення.
+                </p>
+              </div>
+            )}
             <Link href="/catalog" className={styles.backLink}>
               Повернутися до каталогу
             </Link>

@@ -1,0 +1,19 @@
+name: Перевірка посилок Нової Пошти
+
+on:
+  schedule:
+    # Щогодини з 07:15 до 20:15 за Києвом (взимку; влітку на годину пізніше).
+    # Вночі не перевіряємо, щоб не будити покупців сповіщеннями.
+    - cron: "15 5-18 * * *"
+  workflow_dispatch:
+
+jobs:
+  tracking:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Запустити перевірку на сайті
+        run: |
+          curl --fail --silent --show-error --max-time 120 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            https://barskaoil.com.ua/api/cron/tracking
