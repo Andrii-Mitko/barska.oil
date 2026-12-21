@@ -13,6 +13,7 @@ const NOTIFICATION_LABELS: Record<CustomerNotificationType, string> = {
   shipped: "відправлення",
   ttn: "ТТН",
   arrived: "прибуття",
+  delivered: "отримання",
   cancelled: "скасування",
 };
 

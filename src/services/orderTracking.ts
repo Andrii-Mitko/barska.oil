@@ -44,6 +44,7 @@ async function applyTracking(
   const now = new Date();
   const operations: AnyBulkWriteOperation<IOrder>[] = [];
   const arrivedOrders: TrackableOrder[] = [];
+  const deliveredOrders: TrackableOrder[] = [];
   let changed = 0;
 
   for (const order of withTtn) {
@@ -81,6 +82,7 @@ async function applyTracking(
     if (statusChanged) {
       set.status = nextStatus;
       push.statusHistory = { status: nextStatus, changedAt: now };
+      if (nextStatus === "delivered") deliveredOrders.push(order);
     }
 
     if (trackingChanged || statusChanged) changed += 1;
@@ -103,6 +105,10 @@ async function applyTracking(
 
   for (const order of arrivedOrders) {
     await notifyCustomer(order, "arrived");
+  }
+
+  for (const order of deliveredOrders) {
+    await notifyCustomer(order, "delivered");
   }
 
   return { checked: withTtn.length, changed };

@@ -188,6 +188,7 @@ async function notifyAboutChanges(
   if (
     newStatus === "confirmed" ||
     newStatus === "shipped" ||
+    newStatus === "delivered" ||
     newStatus === "cancelled"
   ) {
     await notifyCustomer(order, newStatus);

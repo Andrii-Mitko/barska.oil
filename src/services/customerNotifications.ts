@@ -23,6 +23,7 @@ const ONCE_ONLY: CustomerNotificationType[] = [
   "confirmed",
   "shipped",
   "arrived",
+  "delivered",
   "cancelled",
 ];
 
@@ -48,6 +49,8 @@ export function buildNotificationText(
       return `📦 Номер ТТН для замовлення ${number}:\n${trackingLine(order.ttn ?? "")}`;
     case "arrived":
       return `📍 Замовлення ${number} прибуло у відділення:\n${place}\nЗаберіть, будь ласка, найближчими днями.`;
+    case "delivered":
+      return `🎉 Замовлення ${number} отримано. Дякуємо, що обрали «${SITE_NAME}»! Будемо раді бачити вас знову.`;
     case "cancelled":
       return `Замовлення ${number} скасовано. Якщо це помилка, зателефонуйте нам: ${SHOP_PHONE_DISPLAY}.`;
   }

@@ -53,6 +53,7 @@ export type CustomerNotificationType =
   | "shipped"
   | "ttn"
   | "arrived"
+  | "delivered"
   | "cancelled";
 
 export interface OrderNotification {

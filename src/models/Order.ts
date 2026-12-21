@@ -70,7 +70,14 @@ const OrderNotificationSchema = new Schema(
   {
     type: {
       type: String,
-      enum: ["confirmed", "shipped", "ttn", "arrived", "cancelled"],
+      enum: [
+        "confirmed",
+        "shipped",
+        "ttn",
+        "arrived",
+        "delivered",
+        "cancelled",
+      ],
       required: true,
     },
     sentAt: { type: Date, required: true },
