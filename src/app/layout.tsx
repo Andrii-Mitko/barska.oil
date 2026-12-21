@@ -79,7 +79,7 @@ export default function RootLayout({
   const gaId = process.env.NEXT_PUBLIC_GA_ID;
 
   return (
-    <html lang="uk">
+    <html lang="uk" data-scroll-behavior="smooth">
       <body
         className={`${headingFont.variable} ${bodyFont.variable} ${numberFont.variable} ${navFont.variable}`}
       >

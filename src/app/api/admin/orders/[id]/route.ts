@@ -1,11 +1,10 @@
 import { NextResponse } from "next/server";
-import { revalidatePath } from "next/cache";
+import { isValidObjectId } from "mongoose";
+import { z } from "zod";
 
 import { connectToDatabase } from "@/lib/db/mongodb";
-import { Order } from "@/models/Order";
-import type { OrderStatus } from "@/types/order";
-
-const ORDER_STATUSES: OrderStatus[] = ["new", "processed", "cancelled"];
+import { updateOrder } from "@/services/adminOrders";
+import { orderUpdateSchema } from "@/validations/adminOrder.schema";
 
 export async function PATCH(
   request: Request,
@@ -13,44 +12,48 @@ export async function PATCH(
 ) {
   try {
     const { id } = await params;
-    const { status } = await request.json();
 
-    if (!ORDER_STATUSES.includes(status)) {
+    if (!isValidObjectId(id)) {
       return NextResponse.json(
-        { error: "Некоректний статус заявки" },
-        { status: 400 },
-      );
-    }
-
-    await connectToDatabase();
-
-    const updatedOrder = await Order.findByIdAndUpdate(
-      id,
-      { status },
-      {
-        new: true,
-        runValidators: true,
-      },
-    );
-
-    if (!updatedOrder) {
-      return NextResponse.json(
-        { error: "Заявку не знайдено" },
+        { error: "Замовлення не знайдено" },
         { status: 404 },
       );
     }
 
-    revalidatePath("/admin/orders");
+    const body: unknown = await request.json().catch(() => null);
+    const parsed = orderUpdateSchema.safeParse(body);
+
+    if (!parsed.success) {
+      const { formErrors, fieldErrors } = z.flattenError(parsed.error);
+      const message =
+        Object.values(fieldErrors).flat()[0] ??
+        formErrors[0] ??
+        "Некоректні дані";
+
+      return NextResponse.json({ error: message }, { status: 400 });
+    }
+
+    await connectToDatabase();
+
+    const order = await updateOrder(id, parsed.data);
+
+    if (!order) {
+      return NextResponse.json(
+        { error: "Замовлення не знайдено" },
+        { status: 404 },
+      );
+    }
 
     return NextResponse.json({
-      success: true,
-      status: updatedOrder.status,
+      status: order.status,
+      ttn: order.ttn ?? null,
+      managerComment: order.managerComment ?? null,
     });
   } catch (error) {
-    console.error("Order status update error:", error);
+    console.error("Order update error:", error);
 
     return NextResponse.json(
-      { error: "Помилка оновлення статусу" },
+      { error: "Не вдалося зберегти зміни. Спробуйте ще раз." },
       { status: 500 },
     );
   }

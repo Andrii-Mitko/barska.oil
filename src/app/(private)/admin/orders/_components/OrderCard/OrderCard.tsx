@@ -1,0 +1,104 @@
+import OrderStatusSelect from "@/components/admin/OrderStatusSelect/OrderStatusSelect";
+import { formatKyivDateTime } from "@/lib/date/formatKyivDateTime";
+import { ORDER_STATUS_LABELS } from "@/lib/orders/orderStatus";
+import { formatPhone } from "@/lib/phone/formatPhone";
+import type { IOrder } from "@/types/order";
+import OrderTtnField from "../OrderTtnField/OrderTtnField";
+import OrderCommentField from "../OrderCommentField/OrderCommentField";
+import styles from "./OrderCard.module.css";
+
+interface OrderCardProps {
+  order: IOrder;
+}
+
+export default function OrderCard({ order }: OrderCardProps) {
+  const orderId = String(order._id);
+  const history = order.statusHistory ?? [];
+
+  return (
+    <article className={styles.card}>
+      <header className={styles.header}>
+        <h2 className={styles.title}>
+          {order.orderNumber ? `№${order.orderNumber}` : "Без номера"}
+          <span className={styles.customerName}>{order.customerName}</span>
+        </h2>
+        <time
+          className={styles.date}
+          dateTime={new Date(order.createdAt).toISOString()}
+        >
+          {formatKyivDateTime(order.createdAt)}
+        </time>
+      </header>
+
+      <dl className={styles.meta}>
+        <div className={styles.metaRow}>
+          <dt className={styles.metaLabel}>Телефон</dt>
+          <dd>
+            <a className={styles.phone} href={`tel:${order.phone}`}>
+              {formatPhone(order.phone)}
+            </a>
+          </dd>
+        </div>
+        <div className={styles.metaRow}>
+          <dt className={styles.metaLabel}>Доставка</dt>
+          <dd>
+            {order.delivery ? (
+              <>
+                Нова Пошта, {order.delivery.cityName}
+                <br />
+                <strong>{order.delivery.warehouseName}</strong>
+              </>
+            ) : (
+              order.deliveryAddress
+            )}
+          </dd>
+        </div>
+      </dl>
+
+      <ul className={styles.items}>
+        {(order.items ?? []).map((item) => {
+          const unit = item.unit ?? "шт";
+          const weight =
+            unit === "шт" && item.weightKg ? ` (${item.weightKg} кг)` : "";
+
+          return (
+            <li key={item.productSlug} className={styles.itemRow}>
+              <span>
+                {item.productName} — {item.quantity} {unit}
+                {weight}
+              </span>
+              <span>{item.pricePerUnit * item.quantity} ₴</span>
+            </li>
+          );
+        })}
+      </ul>
+
+      <p className={styles.total}>Разом: {order.totalSum} ₴</p>
+
+      <div className={styles.controls}>
+        <OrderStatusSelect orderId={orderId} currentStatus={order.status} />
+        <OrderTtnField
+          orderId={orderId}
+          ttn={order.ttn ?? null}
+          status={order.status}
+        />
+      </div>
+
+      <OrderCommentField
+        orderId={orderId}
+        comment={order.managerComment ?? null}
+      />
+
+      {history.length > 0 && (
+        <p className={styles.history}>
+          {history
+            .map(
+              (change) =>
+                `${ORDER_STATUS_LABELS[change.status]} ${formatKyivDateTime(change.changedAt, "short")}`,
+            )
+            .join(" → ")}
+        </p>
+      )}
+    </article>
+  );
+}

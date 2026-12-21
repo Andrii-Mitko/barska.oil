@@ -1,0 +1,110 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  font-family: var(--font-number), monospace;
+  font-size: 18px;
+  color: var(--color-green-dark);
+}
+
+.customerName {
+  font-family: var(--font-body), sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.date {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--color-text);
+}
+
+.metaRow {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: 8px;
+}
+
+.metaRow dd {
+  margin: 0;
+}
+
+.metaLabel {
+  color: var(--color-muted);
+}
+
+.phone {
+  color: var(--color-green);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 12px;
+  list-style: none;
+  background-color: var(--color-cream);
+  font-size: 14px;
+}
+
+.itemRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.total {
+  font-family: var(--font-number), monospace;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-green-dark);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 24px;
+}
+
+.history {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+@media (min-width: 768px) {
+  .card {
+    padding: 20px;
+  }
+}

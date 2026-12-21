@@ -1,0 +1,92 @@
+.filters {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+  font-size: 14px;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.tabActive {
+  border-color: var(--color-green-dark);
+  background-color: var(--color-green-dark);
+  color: var(--color-white);
+  font-weight: 600;
+}
+
+.count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background-color: rgb(0 0 0 / 8%);
+  font-size: 12px;
+  text-align: center;
+}
+
+.tabActive .count {
+  background-color: rgb(255 255 255 / 20%);
+}
+
+.search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.searchInput {
+  flex: 1 1 220px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+  font-size: 16px;
+}
+
+.searchInput:focus {
+  outline: none;
+  border-color: var(--color-green);
+}
+
+.searchButton {
+  padding: 10px 16px;
+  border: none;
+  background-color: var(--color-green);
+  color: var(--color-white);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reset {
+  font-size: 14px;
+  color: var(--color-muted);
+  text-decoration: underline;
+}
+
+@media (hover: hover) {
+  .tab:hover:not(.tabActive) {
+    border-color: var(--color-green);
+  }
+
+  .searchButton:hover {
+    background-color: var(--color-green-dark);
+  }
+}

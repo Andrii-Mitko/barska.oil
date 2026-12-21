@@ -69,6 +69,7 @@ export async function POST(request: Request) {
       deliveryAddress,
       items,
       totalSum,
+      statusHistory: [{ status: "new", changedAt: new Date() }],
     });
 
     await sendOrderNotification({

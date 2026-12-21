@@ -1,7 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import type { ChangeEvent } from "react";
+import { useOrderUpdate } from "@/hooks/useOrderUpdate";
+import {
+  ORDER_STATUSES,
+  ORDER_STATUS_LABELS,
+  isOrderStatus,
+} from "@/lib/orders/orderStatus";
 import type { OrderStatus } from "@/types/order";
 import styles from "./OrderStatusSelect.module.css";
 
@@ -10,56 +15,38 @@ interface OrderStatusSelectProps {
   currentStatus: OrderStatus;
 }
 
-const STATUS_LABELS: Record<OrderStatus, string> = {
-  new: "Нова",
-  processed: "Оброблена",
-  cancelled: "Скасована",
-};
-
 export default function OrderStatusSelect({
   orderId,
   currentStatus,
 }: OrderStatusSelectProps) {
-  const router = useRouter();
-  const [isUpdating, setIsUpdating] = useState(false);
+  const { update, isSaving, error } = useOrderUpdate(orderId);
 
-  const handleChange = async (event: React.ChangeEvent<HTMLSelectElement>) => {
-    const newStatus = event.target.value as OrderStatus;
-    setIsUpdating(true);
-
-    try {
-      const response = await fetch(`/api/admin/orders/${orderId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: newStatus }),
-      });
-
-      if (!response.ok) {
-        const data = await response.json().catch(() => null);
-
-        throw new Error(data?.error || "Не вдалося оновити статус заявки");
-      }
-
-      router.refresh();
-    } catch (error) {
-      console.error("Status update error:", error);
-    } finally {
-      setIsUpdating(false);
-    }
+  const handleChange = (event: ChangeEvent<HTMLSelectElement>) => {
+    const status = event.target.value;
+    if (isOrderStatus(status)) void update({ status });
   };
 
   return (
-    <select
-      className={`${styles.statusSelect} ${styles[currentStatus]}`}
-      value={currentStatus}
-      onChange={handleChange}
-      disabled={isUpdating}
-    >
-      {(Object.keys(STATUS_LABELS) as OrderStatus[]).map((status) => (
-        <option key={status} value={status}>
-          {STATUS_LABELS[status]}
-        </option>
-      ))}
-    </select>
+    <div className={styles.wrapper}>
+      <select
+        className={`${styles.statusSelect} ${styles[currentStatus]}`}
+        value={currentStatus}
+        onChange={handleChange}
+        disabled={isSaving}
+        aria-label="Статус замовлення"
+      >
+        {ORDER_STATUSES.map((status) => (
+          <option key={status} value={status}>
+            {ORDER_STATUS_LABELS[status]}
+          </option>
+        ))}
+      </select>
+
+      {error && (
+        <span className={styles.error} role="alert">
+          {error}
+        </span>
+      )}
+    </div>
   );
 }

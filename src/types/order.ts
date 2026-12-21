@@ -1,6 +1,17 @@
 import type { WarehouseKind } from "@/types/novaPoshta";
 
-export type OrderStatus = "new" | "processed" | "cancelled";
+export type OrderStatus =
+  | "new"
+  | "confirmed"
+  | "shipped"
+  | "delivered"
+  | "cancelled"
+  | "returned";
+
+export interface OrderStatusChange {
+  status: OrderStatus;
+  changedAt: Date;
+}
 
 export type OrderItemUnit = "шт" | "кг";
 
@@ -33,6 +44,9 @@ export interface IOrder {
   items: OrderItem[];
   totalSum: number;
   status: OrderStatus;
+  statusHistory?: OrderStatusChange[];
+  ttn?: string;
+  managerComment?: string;
   createdAt: Date;
   updatedAt: Date;
 }

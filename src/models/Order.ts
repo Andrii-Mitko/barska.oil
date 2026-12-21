@@ -1,4 +1,5 @@
 import { Schema, model, models, Model } from "mongoose";
+import { ORDER_STATUSES } from "@/lib/orders/orderStatus";
 import type { IOrder } from "@/types/order";
 
 const OrderItemSchema = new Schema(
@@ -37,6 +38,14 @@ const OrderDeliverySchema = new Schema(
   { _id: false },
 );
 
+const OrderStatusChangeSchema = new Schema(
+  {
+    status: { type: String, enum: ORDER_STATUSES, required: true },
+    changedAt: { type: Date, required: true },
+  },
+  { _id: false },
+);
+
 const OrderSchema = new Schema<IOrder>(
   {
     // У старих заявок номера немає, тому sparse
@@ -50,12 +59,17 @@ const OrderSchema = new Schema<IOrder>(
     totalSum: { type: Number, required: true },
     status: {
       type: String,
-      enum: ["new", "processed", "cancelled"],
+      enum: ORDER_STATUSES,
       default: "new",
     },
+    statusHistory: { type: [OrderStatusChangeSchema], default: undefined },
+    ttn: { type: String, trim: true },
+    managerComment: { type: String, trim: true, maxlength: 1000 },
   },
   { timestamps: true },
 );
+
+OrderSchema.index({ status: 1, createdAt: -1 });
 
 export const Order: Model<IOrder> =
   models.Order || model<IOrder>("Order", OrderSchema);

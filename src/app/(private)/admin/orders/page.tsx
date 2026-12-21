@@ -1,85 +1,49 @@
 import { connectToDatabase } from "@/lib/db/mongodb";
-import { Order } from "@/models/Order";
-import type { IOrder } from "@/types/order";
-import OrderStatusSelect from "@/components/admin/OrderStatusSelect/OrderStatusSelect";
+import { isOrderStatus } from "@/lib/orders/orderStatus";
+import { getAdminOrders } from "@/services/adminOrders";
+import OrderFilters from "./_components/OrderFilters/OrderFilters";
+import OrderCard from "./_components/OrderCard/OrderCard";
 import styles from "./orders.module.css";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminOrdersPage() {
+interface AdminOrdersPageProps {
+  searchParams: Promise<{ status?: string; q?: string }>;
+}
+
+export default async function AdminOrdersPage({
+  searchParams,
+}: AdminOrdersPageProps) {
+  const params = await searchParams;
+  const status = isOrderStatus(params.status) ? params.status : null;
+  const query = (params.q ?? "").trim().slice(0, 100);
+
   await connectToDatabase();
 
-  const orders = (await Order.find()
-    .sort({ createdAt: -1 })
-    .lean()) as unknown as IOrder[];
-
-  const newOrdersCount = orders.filter(
-    (order) => order.status === "new",
-  ).length;
+  const { orders, counts, hasMore } = await getAdminOrders({ status, query });
 
   return (
     <div>
-      <h1 className={styles.title}>
-        Заявки ({orders.length}) · Нових ({newOrdersCount})
-      </h1>
+      <h1 className={styles.title}>Заявки</h1>
+
+      <OrderFilters status={status} query={query} counts={counts} />
 
       {orders.length === 0 ? (
-        <p className={styles.empty}>Заявок поки немає.</p>
+        <p className={styles.empty}>
+          {query ? "Нічого не знайшли." : "Тут поки порожньо."}
+        </p>
       ) : (
         <div className={styles.list}>
           {orders.map((order) => (
-            <div key={order._id} className={styles.card}>
-              <div className={styles.cardHeader}>
-                <span className={styles.customerName}>
-                  {order.orderNumber && `№${order.orderNumber} · `}
-                  {order.customerName}
-                </span>
-                <span className={styles.date}>
-                  {new Date(order.createdAt).toLocaleString("uk-UA")}
-                </span>
-              </div>
-
-              <div className={styles.meta}>
-                <span>
-                  <span className={styles.metaLabel}>Телефон: </span>
-                  {order.phone}
-                </span>
-                <span>
-                  <span className={styles.metaLabel}>Куди: </span>
-                  {order.deliveryAddress}
-                </span>
-              </div>
-
-              <div className={styles.items}>
-                {(order.items ?? []).map((item) => {
-                  const unit = item.unit ?? "шт";
-                  const weight =
-                    unit === "шт" && item.weightKg
-                      ? ` (${item.weightKg} кг)`
-                      : "";
-
-                  return (
-                    <div key={item.productSlug} className={styles.itemRow}>
-                      <span>
-                        {item.productName} — {item.quantity} {unit}
-                        {weight}
-                      </span>
-                      <span>{item.pricePerUnit * item.quantity} ₴</span>
-                    </div>
-                  );
-                })}
-              </div>
-
-              <div className={styles.footer}>
-                <span className={styles.total}>{order.totalSum} ₴</span>
-                <OrderStatusSelect
-                  orderId={order._id.toString()}
-                  currentStatus={order.status}
-                />
-              </div>
-            </div>
+            <OrderCard key={String(order._id)} order={order} />
           ))}
         </div>
+      )}
+
+      {hasMore && (
+        <p className={styles.more}>
+          Показано 100 найновіших. Щоб знайти старіші, скористайтеся пошуком.
+        </p>
       )}
     </div>
   );
