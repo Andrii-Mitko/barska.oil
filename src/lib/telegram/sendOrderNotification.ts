@@ -12,6 +12,7 @@ interface OrderNotificationInput {
   customerName: string;
   phone: string;
   deliveryAddress: string;
+  customerComment?: string;
   items: OrderNotificationItem[];
   totalSum: number;
 }
@@ -43,6 +44,7 @@ export async function sendOrderNotification(
     `👤 ${input.customerName}`,
     `📞 ${input.phone}`,
     `📦 ${input.deliveryAddress}`,
+    ...(input.customerComment ? [`💬 ${input.customerComment}`] : []),
     "——",
     itemsList,
     "——",

@@ -65,6 +65,12 @@ export default function OrderCard({ order }: OrderCardProps) {
             )}
           </dd>
         </div>
+        {order.customerComment && (
+          <div className={styles.metaRow}>
+            <dt className={styles.metaLabel}>Коментар</dt>
+            <dd className={styles.customerComment}>{order.customerComment}</dd>
+          </div>
+        )}
       </dl>
 
       <ul className={styles.items}>

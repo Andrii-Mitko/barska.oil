@@ -6,6 +6,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCart } from "@/context/CartContext";
 import {
+  CUSTOMER_COMMENT_MAX,
   checkoutSchema,
   type CheckoutInput,
 } from "@/validations/checkout.schema";
@@ -512,6 +513,25 @@ export default function CartPage() {
               delivery.city ? errors.delivery?.warehouseRef?.message : undefined
             }
           />
+
+          <div className={styles.field}>
+            <label className={styles.label} htmlFor="customerComment">
+              Коментар до замовлення (необов&apos;язково)
+            </label>
+            <textarea
+              id="customerComment"
+              className={`${styles.input} ${styles.textarea}`}
+              rows={3}
+              maxLength={CUSTOMER_COMMENT_MAX}
+              placeholder="Наприклад: зателефонуйте перед відправкою"
+              {...register("customerComment")}
+            />
+            {errors.customerComment && (
+              <span className={styles.error}>
+                {errors.customerComment.message}
+              </span>
+            )}
+          </div>
 
           {visibleError && (
             <div className={styles.formError} role="alert">

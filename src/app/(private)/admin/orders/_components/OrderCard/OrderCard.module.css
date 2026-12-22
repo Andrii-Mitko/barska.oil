@@ -61,6 +61,13 @@
   color: var(--color-muted);
 }
 
+/* Побажання покупця: зберігаємо переноси рядків, довгі слова переносимо */
+.customerComment {
+  font-style: italic;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 .phone {
   color: var(--color-green);
   font-weight: 600;

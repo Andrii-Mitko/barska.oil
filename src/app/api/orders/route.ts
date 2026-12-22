@@ -51,6 +51,7 @@ export async function POST(request: Request) {
     }
 
     const { customerName, phone, website } = parsed.data;
+    const customerComment = parsed.data.customerComment || undefined;
 
     // Пастка спрацювала — це бот. Кажемо "успіх", але нічого не зберігаємо
     // і в Telegram не шлемо, щоб бот не здогадався і не пробував інакше.
@@ -86,6 +87,7 @@ export async function POST(request: Request) {
       telegramToken,
       userId,
       customerEmail,
+      customerComment,
     });
 
     await sendOrderNotification({
@@ -93,6 +95,7 @@ export async function POST(request: Request) {
       customerName,
       phone,
       deliveryAddress,
+      customerComment,
       items,
       totalSum,
     });

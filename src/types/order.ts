@@ -81,6 +81,8 @@ export interface IOrder {
   tracking?: OrderTracking;
   trackingHistory?: OrderTrackingEvent[];
   managerComment?: string;
+  // Побажання покупця з форми замовлення (бачить лише магазин)
+  customerComment?: string;
   // Замовлення з кабінету: id користувача й підтверджена пошта для листів
   userId?: string;
   customerEmail?: string;

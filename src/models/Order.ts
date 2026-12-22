@@ -109,6 +109,7 @@ const OrderSchema = new Schema<IOrder>(
     tracking: { type: OrderTrackingSchema },
     trackingHistory: { type: [OrderTrackingEventSchema], default: undefined },
     managerComment: { type: String, trim: true, maxlength: 1000 },
+    customerComment: { type: String, trim: true, maxlength: 500 },
     userId: { type: String, index: true },
     customerEmail: { type: String },
     telegramToken: { type: String, unique: true, sparse: true },
