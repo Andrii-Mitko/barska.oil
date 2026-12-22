@@ -8,6 +8,7 @@ import {
   type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
+  type Ref,
 } from "react";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import styles from "./AsyncCombobox.module.css";
@@ -38,6 +39,7 @@ interface AsyncComboboxProps<T> {
   sourceKey?: string;
   error?: string;
   disabled?: boolean;
+  inputRef?: Ref<HTMLInputElement>;
 }
 
 export default function AsyncCombobox<T>({
@@ -57,6 +59,7 @@ export default function AsyncCombobox<T>({
   sourceKey = "",
   error,
   disabled = false,
+  inputRef,
 }: AsyncComboboxProps<T>) {
   const listId = useId();
   const errorId = `${id}-error`;
@@ -220,6 +223,7 @@ export default function AsyncCombobox<T>({
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
           placeholder={placeholder}
+          ref={inputRef}
           disabled={disabled}
           value={inputValue}
           onChange={handleChange}

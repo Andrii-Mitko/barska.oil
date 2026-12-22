@@ -3,8 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ShoppingCart, Menu, X, UserRound } from "lucide-react";
+import { ShoppingCart, Menu, X } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import AccountLink from "@/components/layout/AccountLink/AccountLink";
 import styles from "./Header.module.css";
 
 export default function Header() {
@@ -46,15 +47,10 @@ export default function Header() {
         </nav>
 
         <div className={styles.actions}>
-          <Link
-            href="/account"
-            className={`${styles.cartLink} ${styles.accountLink}`}
+          <AccountLink
+            className={styles.accountLink}
             onClick={closeMenu}
-            aria-label="Особистий кабінет"
-            title="Особистий кабінет"
-          >
-            <UserRound size={22} />
-          </Link>
+          />
 
           <Link
             href="/cart"

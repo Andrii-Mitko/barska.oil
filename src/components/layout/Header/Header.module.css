@@ -35,6 +35,7 @@
 .navLink {
   font-family: var(--font-nav), cursive;
   font-size: 22px;
+  white-space: nowrap;
   color: var(--color-text);
   -webkit-text-stroke: 1px var(--color-text);
 }
@@ -76,12 +77,12 @@
 }
 
 /* На найвужчих екранах кабінет — лише в меню, щоб не тиснути логотип */
-.accountLink {
+.actions .accountLink {
   display: none;
 }
 
 @media (min-width: 360px) {
-  .accountLink {
+  .actions .accountLink {
     display: flex;
   }
 }
@@ -162,6 +163,17 @@
   }
   .logoImage {
     height: 80px;
+  }
+}
+
+/* Планшет: меню, кабінет і телефон в один рядок */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .nav {
+    gap: 16px;
+  }
+
+  .navLink {
+    font-size: 18px;
   }
 }
 

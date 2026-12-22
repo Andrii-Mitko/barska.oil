@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useRef, type MouseEvent } from "react";
 import Image from "next/image";
 import AsyncCombobox from "@/components/forms/AsyncCombobox/AsyncCombobox";
 import { getWarehouseWeightProblem } from "@/lib/cart/cartWeight";
@@ -37,6 +37,24 @@ export default function NovaPoshtaPicker({
   const cityRef = city?.cityRef ?? "";
   const isPostomat = kind === "postomat";
 
+  const warehouseInputRef = useRef<HTMLInputElement>(null);
+
+  // Одразу відкриваємо список відділень: поле стає активним після оновлення
+  const openWarehouses = () => {
+    setTimeout(() => warehouseInputRef.current?.focus(), 0);
+  };
+
+  const selectCity = (next: NpSettlement | null) => {
+    onChange({ city: next, kind, warehouse: null });
+    if (next) openWarehouses();
+  };
+
+  // Клік мишею чи пальцем по «Відділення» / «Поштомат» відкриває список.
+  // Стрілки на клавіатурі (detail === 0) фокус не забирають.
+  const handleKindClick = (event: MouseEvent<HTMLLabelElement>) => {
+    if (city && event.detail > 0) openWarehouses();
+  };
+
   const loadWarehouses = useCallback(
     (query: string, signal: AbortSignal) =>
       fetchWarehouses(cityRef, kind, query, signal),
@@ -70,7 +88,7 @@ export default function NovaPoshtaPicker({
         label="Населений пункт"
         placeholder="Почніть вводити, наприклад: Бар"
         selected={city}
-        onSelect={(next) => onChange({ city: next, kind, warehouse: null })}
+        onSelect={selectCity}
         loadOptions={fetchSettlements}
         getKey={(item) => item.cityRef}
         getLabel={(item) => item.label}
@@ -89,6 +107,7 @@ export default function NovaPoshtaPicker({
         {KIND_OPTIONS.map((option) => (
           <label
             key={option.value}
+            onClick={handleKindClick}
             className={
               option.value === kind
                 ? `${styles.kind} ${styles.kindActive}`
@@ -112,6 +131,7 @@ export default function NovaPoshtaPicker({
 
       <AsyncCombobox<NpWarehouse>
         id="np-warehouse"
+        inputRef={warehouseInputRef}
         label={isPostomat ? "Поштомат" : "Відділення"}
         placeholder={
           city ? "Номер або вулиця" : "Спочатку оберіть населений пункт"

@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import NovaPoshtaPicker from "@/components/cart/NovaPoshtaPicker/NovaPoshtaPicker";
 import { EMPTY_DELIVERY } from "@/lib/delivery/deliverySelection";
+import { authClient } from "@/lib/auth/authClient";
 import { customerProfileSchema } from "@/validations/customerProfile.schema";
 import type { CustomerProfileData } from "@/types/customerProfile";
 import type { NpDeliverySelection } from "@/types/novaPoshta";
@@ -45,6 +46,20 @@ export default function ProfileForm({ initialProfile }: ProfileFormProps) {
     initialProfile.delivery ?? EMPTY_DELIVERY,
   );
   const [saveState, setSaveState] = useState<SaveState>({ kind: "idle" });
+  const [savedName, setSavedName] = useState(initialProfile.name);
+  const { data: session } = authClient.useSession();
+  const sessionName = session ? session.user.name : null;
+  const requestedNameRef = useRef<string | null>(null);
+
+  // Ім'я з кабінету показуємо в шапці сайту: передаємо його в сесію.
+  // Кожне ім'я — не більше одного запиту, щоб не зациклитись при збої.
+  useEffect(() => {
+    if (sessionName === null || !savedName || sessionName === savedName) return;
+    if (requestedNameRef.current === savedName) return;
+
+    requestedNameRef.current = savedName;
+    void authClient.updateUser({ name: savedName });
+  }, [sessionName, savedName]);
 
   const {
     register,
@@ -86,6 +101,7 @@ export default function ProfileForm({ initialProfile }: ProfileFormProps) {
       }
 
       setSaveState({ kind: "saved" });
+      setSavedName(fields.name);
     } catch {
       setSaveState({ kind: "error", message: "Немає зв'язку із сервером." });
     }

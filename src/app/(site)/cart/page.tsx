@@ -18,6 +18,7 @@ import {
   fetchCustomerProfile,
   rememberCheckoutDetails,
 } from "@/lib/account/clientApi";
+import { authClient } from "@/lib/auth/authClient";
 import { formatDeliveryAddress } from "@/lib/delivery/formatDeliveryAddress";
 import {
   estimateCartWeightKg,
@@ -49,7 +50,7 @@ interface PlacedOrder {
 type AccountState =
   | { status: "loading" }
   | { status: "guest" }
-  | { status: "customer"; email: string };
+  | { status: "customer"; email: string; hasName: boolean };
 
 interface UnavailableResponseItem {
   productSlug: string;
@@ -142,7 +143,11 @@ export default function CartPage() {
         return;
       }
 
-      setAccount({ status: "customer", email: profile.email });
+      setAccount({
+        status: "customer",
+        email: profile.email,
+        hasName: Boolean(profile.name),
+      });
 
       if (!getValues("customerName") && profile.name) {
         setValue("customerName", profile.name);
@@ -233,12 +238,17 @@ export default function CartPage() {
       if (response.ok) {
         const fromAccount = account.status === "customer";
 
-        if (fromAccount) {
+        if (account.status === "customer") {
           rememberCheckoutDetails({
             name: data.customerName,
             phone: data.phone,
             delivery,
           });
+
+          // Ім'я для шапки сайту, якщо в кабінеті його ще немає
+          if (!account.hasName) {
+            void authClient.updateUser({ name: data.customerName });
+          }
         }
 
         setPlacedOrder({
