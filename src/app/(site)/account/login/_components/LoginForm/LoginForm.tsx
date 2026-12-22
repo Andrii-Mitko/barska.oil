@@ -19,6 +19,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   OTP_EXPIRED: "Код застарів. Надішліть новий.",
   TOO_MANY_ATTEMPTS: "Забагато невдалих спроб. Надішліть новий код.",
   INVALID_EMAIL: "Перевірте адресу пошти.",
+  EMAIL_SEND_FAILED:
+    "Не вдалося надіслати лист із кодом. Спробуйте пізніше — замовити можна й без входу.",
 };
 
 function getErrorMessage(error: AuthError): string {

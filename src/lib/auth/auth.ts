@@ -6,6 +6,7 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { mongoClient } from "@/lib/db/mongoClient";
 import { sendEmail } from "@/lib/email/sendEmail";
 import { buildEmail } from "@/lib/email/emailLayout";
+import { markOtpSendFailed } from "@/lib/auth/otpSendStatus";
 import { SITE_NAME } from "@/lib/seo/config";
 
 const CODE_TTL_MINUTES = 10;
@@ -64,12 +65,18 @@ export const auth = betterAuth({
           "Якщо ви не намагалися увійти, просто проігноруйте цей лист.",
         ]);
 
-        await sendEmail({
-          to: email,
-          subject: `Код для входу: ${otp}`,
-          html,
-          text,
-        });
+        try {
+          await sendEmail({
+            to: email,
+            subject: `Код для входу: ${otp}`,
+            html,
+            text,
+          });
+        } catch (error) {
+          console.error("Login code email failed:", error);
+          // Покажемо покупцю помилку замість «код надіслано»
+          if (!markOtpSendFailed()) throw error;
+        }
       },
     }),
     // nextCookies має бути останнім
