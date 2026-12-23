@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import FormMessage from "@/components/admin/FormMessage/FormMessage";
+import { readUploadedUrl, useAdminRequest } from "@/hooks/useAdminRequest";
 import type { IFeed } from "@/types/feed";
 
 import styles from "./FeedEditForm.module.css";
@@ -14,6 +16,7 @@ interface FeedEditFormProps {
 
 export default function FeedEditForm({ feed }: FeedEditFormProps) {
   const router = useRouter();
+  const request = useAdminRequest();
 
   const [price, setPrice] = useState(feed.price);
   const [weightKg, setWeightKg] = useState(feed.weightKg);
@@ -26,6 +29,8 @@ export default function FeedEditForm({ feed }: FeedEditFormProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const handleFileChange = async (
     event: React.ChangeEvent<HTMLInputElement>,
@@ -38,29 +43,25 @@ export default function FeedEditForm({ feed }: FeedEditFormProps) {
 
     setIsUploading(true);
     setIsSaved(false);
+    setError(null);
 
     const formData = new FormData();
     formData.append("file", file);
 
-    try {
-      const response = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: formData,
-      });
+    const result = await request("/api/admin/upload", {
+      method: "POST",
+      body: formData,
+    });
+    const url = result.ok ? readUploadedUrl(result.data) : null;
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        console.error(data.error ?? "Помилка завантаження");
-        return;
-      }
-
-      setImages([data.url]);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsUploading(false);
+    if (url) {
+      // Фото збережеться разом з товаром після «Зберегти»
+      setImages([url]);
+    } else {
+      setError(result.ok ? "Сервер не повернув адресу фото" : result.message);
     }
+
+    setIsUploading(false);
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -68,37 +69,31 @@ export default function FeedEditForm({ feed }: FeedEditFormProps) {
 
     setIsSaving(true);
     setIsSaved(false);
+    setError(null);
 
-    try {
-      const response = await fetch(`/api/admin/feed/${feed._id}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          price,
-          weightKg,
-          formula,
-          inStock,
-          description,
-          images,
-        }),
-      });
+    const result = await request(`/api/admin/feed/${feed._id}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        price,
+        weightKg,
+        formula,
+        inStock,
+        description,
+        images,
+      }),
+    });
 
-      if (!response.ok) {
-        const data = await response.json();
-
-        console.error(data.error ?? "Помилка збереження");
-        return;
-      }
-
+    if (result.ok) {
       setIsSaved(true);
       router.refresh();
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsSaving(false);
+    } else {
+      setError(result.message);
     }
+
+    setIsSaving(false);
   };
 
   const handleDelete = async () => {
@@ -111,25 +106,20 @@ export default function FeedEditForm({ feed }: FeedEditFormProps) {
     }
 
     setIsDeleting(true);
+    setDeleteError(null);
 
-    try {
-      const response = await fetch(`/api/admin/feed/${feed._id}`, {
-        method: "DELETE",
-      });
+    const result = await request(`/api/admin/feed/${feed._id}`, {
+      method: "DELETE",
+    });
 
-      if (!response.ok) {
-        const data = await response.json();
-
-        console.error(data.error ?? "Помилка видалення");
-        return;
-      }
-
-      router.push("/admin/feed");
-      router.refresh();
-    } catch (error) {
-      console.error(error);
+    if (!result.ok) {
+      setDeleteError(result.message);
       setIsDeleting(false);
+      return;
     }
+
+    router.push("/admin/feed");
+    router.refresh();
   };
 
   return (
@@ -146,6 +136,8 @@ export default function FeedEditForm({ feed }: FeedEditFormProps) {
           {isDeleting ? "Видалення..." : "Видалити комбікорм"}
         </button>
       </div>
+
+      <FormMessage error={deleteError} />
 
       <div className={styles.readonlyRow}>
         <span>Артикул: {feed.sku}</span>
@@ -252,7 +244,7 @@ export default function FeedEditForm({ feed }: FeedEditFormProps) {
           <label htmlFor="inStock">В наявності</label>
         </div>
 
-        {isSaved && <div className={styles.success}>Збережено ✓</div>}
+        <FormMessage error={error} success={isSaved ? "Збережено ✓" : null} />
 
         <button className={styles.submit} type="submit" disabled={isSaving}>
           {isSaving ? "Збереження..." : "Зберегти"}

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { getAdminLoginUrl } from "@/lib/admin/loginUrl";
 import styles from "./TrackingRefresher.module.css";
 
 type RefreshState =
@@ -75,7 +76,7 @@ export default function TrackingRefresher() {
       if (!outcome) return;
 
       if (outcome.kind === "unauthorized") {
-        router.replace("/admin/login");
+        router.replace(getAdminLoginUrl());
         return;
       }
 

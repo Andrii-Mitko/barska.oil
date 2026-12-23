@@ -6,6 +6,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 import { productCreateSchema } from "@/validations/productCreate.schema";
+import FormMessage from "@/components/admin/FormMessage/FormMessage";
+import { useAdminRequest } from "@/hooks/useAdminRequest";
 import styles from "./ProductCreateForm.module.css";
 
 type ProductCreateFormValues = z.input<typeof productCreateSchema>;
@@ -17,6 +19,7 @@ interface CategoryOption {
 
 export default function ProductCreateForm() {
   const router = useRouter();
+  const request = useAdminRequest();
   const [categories, setCategories] = useState<CategoryOption[]>([]);
   const [serverError, setServerError] = useState<string | null>(null);
 
@@ -30,23 +33,30 @@ export default function ProductCreateForm() {
   });
 
   useEffect(() => {
-    fetch("/api/admin/categories")
-      .then((response) => response.json())
-      .then((data) => setCategories(data.categories ?? []));
+    request("/api/admin/categories").then((result) => {
+      if (!result.ok) {
+        setServerError(`Не вдалося завантажити категорії: ${result.message}`);
+        return;
+      }
+
+      const data = result.data as { categories?: CategoryOption[] } | null;
+      setCategories(data?.categories ?? []);
+    });
+    // Категорії потрібні один раз при відкритті форми
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const onSubmit = async (data: ProductCreateFormValues) => {
     setServerError(null);
 
-    const response = await fetch("/api/admin/products", {
+    const result = await request("/api/admin/products", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     });
 
-    if (!response.ok) {
-      const result = await response.json();
-      setServerError(result.error ?? "Помилка створення товару");
+    if (!result.ok) {
+      setServerError(result.message);
       return;
     }
 
@@ -56,7 +66,7 @@ export default function ProductCreateForm() {
 
   return (
     <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
-      {serverError && <span className={styles.error}>{serverError}</span>}
+      <FormMessage error={serverError} />
 
       <div className={styles.field}>
         <label className={styles.label} htmlFor="sku">

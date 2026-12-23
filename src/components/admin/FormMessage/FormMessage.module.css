@@ -1,0 +1,16 @@
+.error,
+.success {
+  padding: 10px 12px;
+  font-size: 14px;
+}
+
+.error {
+  border: 1px solid #a33229;
+  background-color: #fdf3f2;
+  color: #a33229;
+}
+
+.success {
+  background-color: rgb(0 91 63 / 10%);
+  color: var(--color-green);
+}

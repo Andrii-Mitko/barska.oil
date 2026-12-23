@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import FormMessage from "@/components/admin/FormMessage/FormMessage";
+import { readUploadedUrl, useAdminRequest } from "@/hooks/useAdminRequest";
 import type { IProduct } from "@/types/product";
 import styles from "./ProductEditForm.module.css";
 
@@ -12,6 +14,7 @@ interface ProductEditFormProps {
 
 export default function ProductEditForm({ product }: ProductEditFormProps) {
   const router = useRouter();
+  const request = useAdminRequest();
   const [price, setPrice] = useState(product.price);
   const [inStock, setInStock] = useState(product.inStock);
   const [unitsPerBox, setUnitsPerBox] = useState(product.unitsPerBox ?? 1);
@@ -21,6 +24,8 @@ export default function ProductEditForm({ product }: ProductEditFormProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const handleFileChange = async (
     event: React.ChangeEvent<HTMLInputElement>,
@@ -29,52 +34,54 @@ export default function ProductEditForm({ product }: ProductEditFormProps) {
     if (!file) return;
 
     setIsUploading(true);
+    setIsSaved(false);
+    setError(null);
 
     const formData = new FormData();
     formData.append("file", file);
 
-    try {
-      const response = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: formData,
-      });
+    const result = await request("/api/admin/upload", {
+      method: "POST",
+      body: formData,
+    });
+    const url = result.ok ? readUploadedUrl(result.data) : null;
 
-      const data = await response.json();
-
-      if (response.ok) {
-        setImages([data.url]);
-      }
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsUploading(false);
+    if (url) {
+      // Фото збережеться разом з товаром після «Зберегти»
+      setImages([url]);
+    } else {
+      setError(result.ok ? "Сервер не повернув адресу фото" : result.message);
     }
+
+    setIsUploading(false);
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setIsSaving(true);
     setIsSaved(false);
+    setError(null);
 
-    try {
-      await fetch(`/api/admin/products/${product._id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          price,
-          inStock,
-          unitsPerBox,
-          description,
-          images,
-        }),
-      });
+    const result = await request(`/api/admin/products/${product._id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        price,
+        inStock,
+        unitsPerBox,
+        description,
+        images,
+      }),
+    });
 
+    if (result.ok) {
       setIsSaved(true);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsSaving(false);
+      router.refresh();
+    } else {
+      setError(result.message);
     }
+
+    setIsSaving(false);
   };
 
   const handleDelete = async () => {
@@ -84,18 +91,20 @@ export default function ProductEditForm({ product }: ProductEditFormProps) {
     if (!confirmed) return;
 
     setIsDeleting(true);
+    setDeleteError(null);
 
-    try {
-      await fetch(`/api/admin/products/${product._id}`, {
-        method: "DELETE",
-      });
+    const result = await request(`/api/admin/products/${product._id}`, {
+      method: "DELETE",
+    });
 
-      router.push("/admin/products");
-      router.refresh();
-    } catch (error) {
-      console.error(error);
+    if (!result.ok) {
+      setDeleteError(result.message);
       setIsDeleting(false);
+      return;
     }
+
+    router.push("/admin/products");
+    router.refresh();
   };
 
   return (
@@ -111,6 +120,8 @@ export default function ProductEditForm({ product }: ProductEditFormProps) {
           {isDeleting ? "Видалення..." : "Видалити товар"}
         </button>
       </div>
+
+      <FormMessage error={deleteError} />
 
       <div className={styles.readonlyRow}>
         <span>Артікул: {product.sku}</span>
@@ -194,7 +205,7 @@ export default function ProductEditForm({ product }: ProductEditFormProps) {
           <label htmlFor="inStock">В наявності</label>
         </div>
 
-        {isSaved && <div className={styles.success}>Збережено ✓</div>}
+        <FormMessage error={error} success={isSaved ? "Збережено ✓" : null} />
 
         <button className={styles.submit} type="submit" disabled={isSaving}>
           {isSaving ? "Збереження..." : "Зберегти"}

@@ -8,6 +8,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 
 import { feedCreateSchema } from "@/validations/feedCreate.schema";
+import FormMessage from "@/components/admin/FormMessage/FormMessage";
+import { readUploadedUrl, useAdminRequest } from "@/hooks/useAdminRequest";
 
 import styles from "./FeedCreateForm.module.css";
 
@@ -15,6 +17,7 @@ type FeedCreateFormValues = z.input<typeof feedCreateSchema>;
 
 export default function FeedCreateForm() {
   const router = useRouter();
+  const request = useAdminRequest();
 
   const [serverError, setServerError] = useState<string | null>(null);
   const [images, setImages] = useState<string[]>([]);
@@ -47,32 +50,27 @@ export default function FeedCreateForm() {
     const formData = new FormData();
     formData.append("file", file);
 
-    try {
-      const response = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: formData,
-      });
+    const result = await request("/api/admin/upload", {
+      method: "POST",
+      body: formData,
+    });
+    const url = result.ok ? readUploadedUrl(result.data) : null;
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        setServerError(data.error ?? "Помилка завантаження фото");
-        return;
-      }
-
-      setImages([data.url]);
-    } catch (error) {
-      console.error(error);
-      setServerError("Помилка завантаження фото");
-    } finally {
-      setIsUploading(false);
+    if (url) {
+      setImages([url]);
+    } else {
+      setServerError(
+        result.ok ? "Сервер не повернув адресу фото" : result.message,
+      );
     }
+
+    setIsUploading(false);
   };
 
   const onSubmit = async (data: FeedCreateFormValues) => {
     setServerError(null);
 
-    const response = await fetch("/api/admin/feed", {
+    const result = await request("/api/admin/feed", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -83,10 +81,8 @@ export default function FeedCreateForm() {
       }),
     });
 
-    if (!response.ok) {
-      const result = await response.json();
-
-      setServerError(result.error ?? "Помилка створення комбікорму");
+    if (!result.ok) {
+      setServerError(result.message);
       return;
     }
 
@@ -96,7 +92,7 @@ export default function FeedCreateForm() {
 
   return (
     <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
-      {serverError && <span className={styles.error}>{serverError}</span>}
+      <FormMessage error={serverError} />
 
       {images[0] && (
         <Image

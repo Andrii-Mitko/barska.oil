@@ -24,7 +24,12 @@ export async function proxy(request: NextRequest) {
       if (pathname.startsWith("/api/admin")) {
         return NextResponse.json({ error: "Не авторизовано" }, { status: 401 });
       }
-      return NextResponse.redirect(new URL("/admin/login", request.url));
+      // Після входу повернемо на сторінку, яку відкривали
+      const loginUrl = new URL("/admin/login", request.url);
+      if (pathname !== "/admin") {
+        loginUrl.searchParams.set("next", pathname + request.nextUrl.search);
+      }
+      return NextResponse.redirect(loginUrl);
     }
   }
 

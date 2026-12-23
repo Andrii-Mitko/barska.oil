@@ -7,6 +7,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import type { z } from "zod";
 
 import { makukhaCreateSchema } from "@/validations/makukhaCreate.schema";
+import FormMessage from "@/components/admin/FormMessage/FormMessage";
+import { useAdminRequest } from "@/hooks/useAdminRequest";
 
 import styles from "./MakukhaCreateForm.module.css";
 
@@ -14,6 +16,7 @@ type MakukhaCreateFormValues = z.input<typeof makukhaCreateSchema>;
 
 export default function MakukhaCreateForm() {
   const router = useRouter();
+  const request = useAdminRequest();
   const [serverError, setServerError] = useState<string | null>(null);
 
   const {
@@ -33,33 +36,26 @@ export default function MakukhaCreateForm() {
   const onSubmit = async (data: MakukhaCreateFormValues) => {
     setServerError(null);
 
-    try {
-      const response = await fetch("/api/admin/makukha", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(data),
-      });
+    const result = await request("/api/admin/makukha", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(data),
+    });
 
-      const result = await response.json();
-
-      if (!response.ok) {
-        setServerError(result.error ?? "Помилка створення макухи");
-        return;
-      }
-
-      router.push("/admin/makukha");
-      router.refresh();
-    } catch (error) {
-      console.error(error);
-      setServerError("Помилка з'єднання з сервером");
+    if (!result.ok) {
+      setServerError(result.message);
+      return;
     }
+
+    router.push("/admin/makukha");
+    router.refresh();
   };
 
   return (
     <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
-      {serverError && <div className={styles.error}>{serverError}</div>}
+      <FormMessage error={serverError} />
 
       <div className={styles.field}>
         <label className={styles.label} htmlFor="name">

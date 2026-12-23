@@ -4,6 +4,8 @@ import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import FormMessage from "@/components/admin/FormMessage/FormMessage";
+import { readUploadedUrl, useAdminRequest } from "@/hooks/useAdminRequest";
 import type { IMakukha } from "@/types/makukha";
 
 import styles from "./MakukhaEditForm.module.css";
@@ -14,6 +16,7 @@ interface MakukhaEditFormProps {
 
 export default function MakukhaEditForm({ makukha }: MakukhaEditFormProps) {
   const router = useRouter();
+  const request = useAdminRequest();
 
   const [name, setName] = useState(makukha.name);
   const [pricePerKg, setPricePerKg] = useState(makukha.pricePerKg);
@@ -24,6 +27,7 @@ export default function MakukhaEditForm({ makukha }: MakukhaEditFormProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const handleFileChange = async (
     event: React.ChangeEvent<HTMLInputElement>,
@@ -36,29 +40,25 @@ export default function MakukhaEditForm({ makukha }: MakukhaEditFormProps) {
 
     setIsUploading(true);
     setIsSaved(false);
+    setError(null);
 
     const formData = new FormData();
     formData.append("file", file);
 
-    try {
-      const response = await fetch("/api/admin/upload", {
-        method: "POST",
-        body: formData,
-      });
+    const result = await request("/api/admin/upload", {
+      method: "POST",
+      body: formData,
+    });
+    const url = result.ok ? readUploadedUrl(result.data) : null;
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        console.error(data.error ?? "Помилка завантаження");
-        return;
-      }
-
-      setImage(data.url);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsUploading(false);
+    if (url) {
+      // Фото збережеться після «Зберегти»
+      setImage(url);
+    } else {
+      setError(result.ok ? "Сервер не повернув адресу фото" : result.message);
     }
+
+    setIsUploading(false);
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -66,36 +66,30 @@ export default function MakukhaEditForm({ makukha }: MakukhaEditFormProps) {
 
     setIsSaving(true);
     setIsSaved(false);
+    setError(null);
 
-    try {
-      const response = await fetch(`/api/admin/makukha/${makukha._id}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name,
-          pricePerKg,
-          inStock,
-          image,
-          description,
-        }),
-      });
+    const result = await request(`/api/admin/makukha/${makukha._id}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        name,
+        pricePerKg,
+        inStock,
+        image,
+        description,
+      }),
+    });
 
-      if (!response.ok) {
-        const data = await response.json();
-
-        console.error(data.error ?? "Помилка збереження");
-        return;
-      }
-
+    if (result.ok) {
       setIsSaved(true);
       router.refresh();
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setIsSaving(false);
+    } else {
+      setError(result.message);
     }
+
+    setIsSaving(false);
   };
 
   return (
@@ -185,7 +179,7 @@ export default function MakukhaEditForm({ makukha }: MakukhaEditFormProps) {
           <label htmlFor="inStock">В наявності</label>
         </div>
 
-        {isSaved && <div className={styles.success}>Збережено ✓</div>}
+        <FormMessage error={error} success={isSaved ? "Збережено ✓" : null} />
 
         <button
           className={styles.submit}

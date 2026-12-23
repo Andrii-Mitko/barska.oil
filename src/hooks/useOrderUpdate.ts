@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { getAdminLoginUrl } from "@/lib/admin/loginUrl";
 import type { OrderUpdateInput } from "@/validations/adminOrder.schema";
 
 function readError(data: unknown): string | null {
@@ -34,7 +35,7 @@ export function useOrderUpdate(orderId: string) {
 
       // Сесія закінчилась — на сторінку входу
       if (response.status === 401) {
-        router.replace("/admin/login");
+        router.replace(getAdminLoginUrl());
         return false;
       }
 

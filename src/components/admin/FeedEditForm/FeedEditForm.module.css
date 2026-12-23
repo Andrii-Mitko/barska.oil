@@ -88,13 +88,6 @@
   opacity: 0.6;
 }
 
-.success {
-  padding: 10px;
-  background-color: rgb(0 91 63 / 10%);
-  color: var(--color-green);
-  font-size: 14px;
-}
-
 .header {
   display: flex;
   align-items: center;
