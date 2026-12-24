@@ -27,7 +27,6 @@ export default function MakukhaCreateForm() {
     resolver: zodResolver(makukhaCreateSchema),
     defaultValues: {
       name: "Соняшникова макуха",
-      pricePerKg: 0,
       inStock: true,
       description: "",
     },
@@ -77,7 +76,7 @@ export default function MakukhaCreateForm() {
         <input
           id="pricePerKg"
           type="number"
-          min="0"
+          min="1"
           step="1"
           className={styles.input}
           {...register("pricePerKg")}

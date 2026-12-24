@@ -15,7 +15,8 @@ interface ProductEditFormProps {
 export default function ProductEditForm({ product }: ProductEditFormProps) {
   const router = useRouter();
   const request = useAdminRequest();
-  const [price, setPrice] = useState(product.price);
+  // Рядок, щоб очищене поле лишалось порожнім, а не ставало 0
+  const [price, setPrice] = useState(String(product.price));
   const [inStock, setInStock] = useState(product.inStock);
   const [unitsPerBox, setUnitsPerBox] = useState(product.unitsPerBox ?? 1);
   const [description, setDescription] = useState(product.description ?? "");
@@ -66,7 +67,7 @@ export default function ProductEditForm({ product }: ProductEditFormProps) {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        price,
+        price: Number(price),
         inStock,
         unitsPerBox,
         description,
@@ -164,9 +165,12 @@ export default function ProductEditForm({ product }: ProductEditFormProps) {
           <input
             id="price"
             type="number"
+            min="1"
+            step="1"
+            required
             className={styles.input}
             value={price}
-            onChange={(event) => setPrice(Number(event.target.value))}
+            onChange={(event) => setPrice(event.target.value)}
           />
         </div>
 

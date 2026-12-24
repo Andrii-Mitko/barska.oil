@@ -7,7 +7,7 @@ export const productSchema = z.object({
   category: z.string().min(1),
   pressType: z.enum(["refined", "cold-pressed"]),
   volumeMl: z.number().positive(),
-  price: z.number().nonnegative(),
+  price: z.number().positive(),
   inStock: z.boolean(),
   images: z.array(z.string().url()).default([]),
   description: z.string().optional(),

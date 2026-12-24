@@ -19,7 +19,8 @@ export default function MakukhaEditForm({ makukha }: MakukhaEditFormProps) {
   const request = useAdminRequest();
 
   const [name, setName] = useState(makukha.name);
-  const [pricePerKg, setPricePerKg] = useState(makukha.pricePerKg);
+  // Рядок, щоб очищене поле лишалось порожнім, а не ставало 0
+  const [pricePerKg, setPricePerKg] = useState(String(makukha.pricePerKg));
   const [inStock, setInStock] = useState(makukha.inStock);
   const [description, setDescription] = useState(makukha.description ?? "");
   const [image, setImage] = useState(makukha.image ?? "");
@@ -75,7 +76,7 @@ export default function MakukhaEditForm({ makukha }: MakukhaEditFormProps) {
       },
       body: JSON.stringify({
         name,
-        pricePerKg,
+        pricePerKg: Number(pricePerKg),
         inStock,
         image,
         description,
@@ -147,11 +148,12 @@ export default function MakukhaEditForm({ makukha }: MakukhaEditFormProps) {
           <input
             id="pricePerKg"
             type="number"
-            min="0"
+            min="1"
             step="1"
+            required
             className={styles.input}
             value={pricePerKg}
-            onChange={(event) => setPricePerKg(Number(event.target.value))}
+            onChange={(event) => setPricePerKg(event.target.value)}
           />
         </div>
 

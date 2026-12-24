@@ -6,6 +6,7 @@ import type { IFeed } from "@/types/feed";
 import type { IMakukha } from "@/types/makukha";
 import type { OrderItem } from "@/types/order";
 import type { OrderItemRequest } from "@/validations/order.schema";
+import { isSellablePrice } from "@/validations/price.schema";
 
 // Макуха в базі одна, у кошик вона потрапляє з цим slug
 const MAKUKHA_SLUG = "makukha";
@@ -45,7 +46,8 @@ function mergeDuplicates(items: OrderItemRequest[]): Map<string, number> {
 /**
  * Рахує замовлення за цінами з бази.
  * Ціни від клієнта не використовуються взагалі.
- * Кидає OrderPricingError, якщо товару немає або він не в наявності.
+ * Кидає OrderPricingError, якщо товару немає, він не в наявності
+ * або в базі в нього нульова ціна (такий товар не продаємо).
  */
 export async function priceOrderItems(
   requested: OrderItemRequest[],
@@ -84,7 +86,7 @@ export async function priceOrderItems(
     const product = productsBySlug.get(slug);
 
     if (product) {
-      if (!product.inStock) {
+      if (!product.inStock || !isSellablePrice(product.price)) {
         unavailable.push({ productSlug: slug, productName: product.name });
         continue;
       }
@@ -102,7 +104,7 @@ export async function priceOrderItems(
     const feed = feedsBySlug.get(slug);
 
     if (feed) {
-      if (!feed.inStock) {
+      if (!feed.inStock || !isSellablePrice(feed.price)) {
         unavailable.push({ productSlug: slug, productName: feed.name });
         continue;
       }
@@ -119,7 +121,7 @@ export async function priceOrderItems(
     }
 
     if (slug === MAKUKHA_SLUG && makukha) {
-      if (!makukha.inStock) {
+      if (!makukha.inStock || !isSellablePrice(makukha.pricePerKg)) {
         unavailable.push({ productSlug: slug, productName: makukha.name });
         continue;
       }

@@ -208,7 +208,7 @@ export default function FeedCreateForm() {
         <input
           id="price"
           type="number"
-          min="0"
+          min="1"
           step="1"
           className={styles.input}
           {...register("price")}

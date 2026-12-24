@@ -6,6 +6,7 @@ import type { IProduct } from "@/types/product";
 import type { IFeed } from "@/types/feed";
 import type { IMakukha } from "@/types/makukha";
 import type { OrderItem } from "@/types/order";
+import { isSellablePrice } from "@/validations/price.schema";
 
 const MAKUKHA_SLUG = "makukha";
 
@@ -55,7 +56,7 @@ export async function getRepeatCartItems(
     const product = productsBySlug.get(productSlug);
     const feed = feedsBySlug.get(productSlug);
 
-    if (product?.inStock) {
+    if (product?.inStock && isSellablePrice(product.price)) {
       items.push({
         productSlug,
         productName: product.name,
@@ -65,7 +66,7 @@ export async function getRepeatCartItems(
         unit: "шт",
         volumeMl: product.volumeMl,
       });
-    } else if (feed?.inStock) {
+    } else if (feed?.inStock && isSellablePrice(feed.price)) {
       items.push({
         productSlug,
         productName: feed.name,
@@ -75,7 +76,11 @@ export async function getRepeatCartItems(
         unit: "шт",
         weightKg: feed.weightKg,
       });
-    } else if (productSlug === MAKUKHA_SLUG && makukha?.inStock) {
+    } else if (
+      productSlug === MAKUKHA_SLUG &&
+      makukha?.inStock &&
+      isSellablePrice(makukha.pricePerKg)
+    ) {
       items.push({
         productSlug,
         productName: makukha.name,

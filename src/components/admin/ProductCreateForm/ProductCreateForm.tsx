@@ -161,6 +161,8 @@ export default function ProductCreateForm() {
         <input
           id="price"
           type="number"
+          min="1"
+          step="1"
           className={styles.input}
           {...register("price")}
         />

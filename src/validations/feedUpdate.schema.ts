@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { priceSchema } from "@/validations/price.schema";
 
 export const feedUpdateSchema = z.object({
-  price: z.coerce.number().nonnegative(),
+  price: priceSchema,
 
   inStock: z.boolean(),
 

@@ -18,7 +18,8 @@ export default function FeedEditForm({ feed }: FeedEditFormProps) {
   const router = useRouter();
   const request = useAdminRequest();
 
-  const [price, setPrice] = useState(feed.price);
+  // Рядок, щоб очищене поле лишалось порожнім, а не ставало 0
+  const [price, setPrice] = useState(String(feed.price));
   const [weightKg, setWeightKg] = useState(feed.weightKg);
   const [formula, setFormula] = useState(feed.formula);
   const [inStock, setInStock] = useState(feed.inStock);
@@ -77,7 +78,7 @@ export default function FeedEditForm({ feed }: FeedEditFormProps) {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        price,
+        price: Number(price),
         weightKg,
         formula,
         inStock,
@@ -212,11 +213,12 @@ export default function FeedEditForm({ feed }: FeedEditFormProps) {
           <input
             id="price"
             type="number"
-            min="0"
+            min="1"
             step="1"
+            required
             className={styles.input}
             value={price}
-            onChange={(event) => setPrice(Number(event.target.value))}
+            onChange={(event) => setPrice(event.target.value)}
           />
         </div>
 
