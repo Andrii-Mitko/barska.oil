@@ -115,6 +115,7 @@ const OrderSchema = new Schema<IOrder>(
     telegramToken: { type: String, unique: true, sparse: true },
     telegramChatId: { type: Number },
     notifications: { type: [OrderNotificationSchema], default: undefined },
+    adminNotifyPending: { type: Boolean },
   },
   { timestamps: true },
 );

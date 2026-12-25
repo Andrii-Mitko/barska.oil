@@ -9,7 +9,7 @@ interface OrderNotificationItem {
   weightKg?: number;
 }
 
-interface OrderNotificationInput {
+export interface OrderNotificationInput {
   orderNumber: number;
   customerName: string;
   phone: string;
@@ -19,15 +19,17 @@ interface OrderNotificationInput {
   totalSum: number;
 }
 
+// true — Telegram прийняв повідомлення
 export async function sendOrderNotification(
   input: OrderNotificationInput,
-): Promise<void> {
+  { delayed = false }: { delayed?: boolean } = {},
+): Promise<boolean> {
   const token = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
 
   if (!token || !chatId) {
     console.error("TELEGRAM_BOT_TOKEN або TELEGRAM_CHAT_ID не задані");
-    return;
+    return false;
   }
 
   const itemsList = input.items
@@ -43,6 +45,7 @@ export async function sendOrderNotification(
 
   const text = [
     `🛒 Нове замовлення №${input.orderNumber}`,
+    ...(delayed ? ["⏳ Надсилаємо із запізненням: Telegram був недоступний"] : []),
     `👤 ${input.customerName}`,
     `📞 ${input.phone}`,
     `📦 ${input.deliveryAddress}`,
@@ -69,8 +72,12 @@ export async function sendOrderNotification(
         response.status,
         await response.text(),
       );
+      return false;
     }
+
+    return true;
   } catch (error) {
     console.error("Помилка відправки в Telegram:", error);
+    return false;
   }
 }

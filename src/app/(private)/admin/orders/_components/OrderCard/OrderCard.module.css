@@ -37,6 +37,15 @@
   color: var(--color-muted);
 }
 
+.notifyWarning {
+  padding: 8px 10px;
+  border-left: 3px solid #b3261e;
+  background-color: #fdf0ee;
+  font-size: 13px;
+  font-weight: 600;
+  color: #b3261e;
+}
+
 .meta {
   display: flex;
   flex-direction: column;

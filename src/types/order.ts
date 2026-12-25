@@ -90,6 +90,8 @@ export interface IOrder {
   telegramToken?: string;
   telegramChatId?: number;
   notifications?: OrderNotification[];
+  // Власнику в Telegram ще не дійшло; знімається після успішної відправки
+  adminNotifyPending?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }

@@ -6,7 +6,7 @@ import { getClientIp } from "@/lib/http/getClientIp";
 import { formatDeliveryAddress } from "@/lib/delivery/formatDeliveryAddress";
 import { Order } from "@/models/Order";
 import { orderSchema } from "@/validations/order.schema";
-import { sendOrderNotification } from "@/lib/telegram/sendOrderNotification";
+import { notifyAdminAboutOrder } from "@/services/adminOrderNotifications";
 import { priceOrderItems, OrderPricingError } from "@/services/orderPricing";
 import {
   verifyDelivery,
@@ -88,11 +88,13 @@ export async function POST(request: Request) {
       userId,
       customerEmail,
       customerComment,
+      adminNotifyPending: true,
     });
 
     // Сповіщення шлемо вже після відповіді, щоб покупець не чекав
     after(() =>
-      sendOrderNotification({
+      notifyAdminAboutOrder({
+        _id: order._id,
         orderNumber,
         customerName,
         phone,

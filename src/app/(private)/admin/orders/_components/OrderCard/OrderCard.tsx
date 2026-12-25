@@ -42,6 +42,12 @@ export default function OrderCard({ order }: OrderCardProps) {
         </time>
       </header>
 
+      {order.adminNotifyPending && (
+        <p className={styles.notifyWarning}>
+          ⚠ Telegram не надіслано. Повторюємо щогодини протягом 3 днів
+        </p>
+      )}
+
       <dl className={styles.meta}>
         <div className={styles.metaRow}>
           <dt className={styles.metaLabel}>Телефон</dt>
