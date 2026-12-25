@@ -1,3 +1,5 @@
+const TELEGRAM_TIMEOUT_MS = 8000;
+
 interface OrderNotificationItem {
   productSlug: string;
   productName: string;
@@ -58,6 +60,7 @@ export async function sendOrderNotification(
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: chatId, text }),
+      signal: AbortSignal.timeout(TELEGRAM_TIMEOUT_MS),
     });
 
     if (!response.ok) {

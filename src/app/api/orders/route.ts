@@ -90,18 +90,20 @@ export async function POST(request: Request) {
       customerComment,
     });
 
-    await sendOrderNotification({
-      orderNumber,
-      customerName,
-      phone,
-      deliveryAddress,
-      customerComment,
-      items,
-      totalSum,
-    });
+    // Сповіщення шлемо вже після відповіді, щоб покупець не чекав
+    after(() =>
+      sendOrderNotification({
+        orderNumber,
+        customerName,
+        phone,
+        deliveryAddress,
+        customerComment,
+        items,
+        totalSum,
+      }),
+    );
 
     if (customerEmail) {
-      // Лист надсилаємо вже після відповіді, щоб покупець не чекав
       after(() => notifyCustomer(order.toObject(), "received"));
     }
 
