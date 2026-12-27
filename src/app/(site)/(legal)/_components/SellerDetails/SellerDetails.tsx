@@ -8,8 +8,6 @@ import { SELLER } from "@/lib/shop/seller";
 export default function SellerDetails() {
   return (
     <ul>
-      <li>{SELLER.fullName}</li>
-      <li>Код ЄДРПОУ: {SELLER.edrpou}</li>
       <li>Адреса: {SELLER.address}</li>
       <li>
         Телефон: <a href={`tel:${SHOP_PHONE}`}>{SHOP_PHONE_DISPLAY}</a>

@@ -1,8 +1,6 @@
 import Link from "next/link";
-import { SITE_URL } from "@/lib/seo/config";
 import { getLegalMetadata } from "@/lib/seo/legalMetadata";
 import { DELIVERY_PAGE, OFFER_PAGE, PRIVACY_PAGE } from "@/lib/shop/legalPages";
-import { SELLER } from "@/lib/shop/seller";
 import { DISPATCH_TERM } from "@/lib/shop/terms";
 import SellerDetails from "../_components/SellerDetails/SellerDetails";
 
@@ -18,11 +16,8 @@ export default function OfferPage() {
 
       <h2>1. Загальні положення</h2>
       <p>
-        {SELLER.fullName} (далі — Продавець) пропонує фізичним особам (далі —
-        Покупець) укласти договір купівлі-продажу товарів, представлених на
-        сайті {new URL(SITE_URL).host}, на умовах цієї оферти. Оферту складено
-        відповідно до Цивільного кодексу України, законів України «Про
-        електронну комерцію» та «Про захист прав споживачів».
+        Оферту складено відповідно до Цивільного кодексу України, законів
+        України «Про електронну комерцію» та «Про захист прав споживачів».
       </p>
 
       <h2>2. Товар</h2>

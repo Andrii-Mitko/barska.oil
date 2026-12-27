@@ -1,7 +1,6 @@
 import { SHOP_EMAIL } from "@/lib/shop/contacts";
 import { getLegalMetadata } from "@/lib/seo/legalMetadata";
 import { PRIVACY_PAGE } from "@/lib/shop/legalPages";
-import { SELLER } from "@/lib/shop/seller";
 import SellerDetails from "../_components/SellerDetails/SellerDetails";
 import AnalyticsSwitch from "./_components/AnalyticsSwitch/AnalyticsSwitch";
 
@@ -15,9 +14,8 @@ export default function PrivacyPage() {
     <>
       <h1>Політика конфіденційності</h1>
       <p>
-        Володілець персональних даних — {SELLER.fullName}. Ми збираємо лише ті
-        дані, які потрібні, щоб виконати замовлення та підтримувати роботу
-        сайту.
+        Ми збираємо лише ті дані, які потрібні, щоб виконати замовлення та
+        підтримувати роботу сайту.
       </p>
 
       <h2>Які дані збираємо</h2>
