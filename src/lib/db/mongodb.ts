@@ -18,12 +18,17 @@ export async function connectToDatabase(): Promise<typeof mongoose> {
     return cached.conn;
   }
 
-  if (!cached.promise) {
-    cached.promise = mongoose.connect(MONGODB_URI).then((mongooseInstance) => {
-      return mongooseInstance;
-    });
+  cached.promise ??= mongoose.connect(MONGODB_URI, {
+    serverSelectionTimeoutMS: 8000,
+  });
+
+  try {
+    cached.conn = await cached.promise;
+  } catch (error) {
+    // Невдалу спробу не запам'ятовуємо, інакше сайт не оживе навіть після відновлення бази
+    cached.promise = null;
+    throw error;
   }
 
-  cached.conn = await cached.promise;
   return cached.conn;
 }

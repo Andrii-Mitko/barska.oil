@@ -19,6 +19,7 @@
     "@better-auth/mongo-adapter": "^1.7.31",
     "@hookform/resolvers": "^5.9.1",
     "@next/third-parties": "^16.5.3",
+    "@sentry/nextjs": "^11.29.0",
     "@vercel/analytics": "^2.0.1",
     "better-auth": "^1.7.31",
     "cloudinary": "^2.11.0",

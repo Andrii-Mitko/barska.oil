@@ -107,6 +107,15 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 На Vercel ці ж змінні треба додати окремо в **Settings → Environment Variables** — `.env.local` не деплоїться разом із сайтом.
 
+### Відстеження помилок (Sentry)
+
+Лише на Vercel, локально не потрібні. Без них сайт працює як завжди, просто помилки не потрапляють у Sentry.
+
+- `NEXT_PUBLIC_SENTRY_DSN` — адреса, куди надсилати помилки
+- `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` — щоб у Sentry було видно справжні назви файлів і рядків
+
+`/api/health` відповідає 200, коли сайт і база працюють, і 503, коли ні.
+
 ## Встановлення та запуск
 
 ```bash
