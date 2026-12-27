@@ -1,4 +1,5 @@
 import Link from "next/link";
+import NewYearCountdown from "@/components/NewYear/NewYearCountdown/NewYearCountdown";
 import styles from "./NewYearGreeting.module.css";
 
 export default function NewYearGreeting() {
@@ -12,6 +13,8 @@ export default function NewYearGreeting() {
           <div className={styles.divider} aria-hidden="true">
             ◆
           </div>
+
+          <NewYearCountdown />
 
           <p className={styles.text}>
             Бажаємо тепла, затишку та смачного святкового столу. Дякуємо, що

@@ -1,0 +1,62 @@
+.countdown,
+.countdownPending {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.countdownPending {
+  visibility: hidden;
+}
+
+.label {
+  font-size: 16px;
+  color: var(--color-gold-light);
+}
+
+.cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  max-width: 420px;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 4px;
+  border: 1px solid var(--color-gold);
+  background-color: rgb(0 0 0 / 18%);
+}
+
+.value {
+  font-family: var(--font-number), monospace;
+  font-size: clamp(32px, 9vw, 52px);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-gold-light);
+}
+
+.unit {
+  font-size: 13px;
+  color: var(--color-cream);
+}
+
+@media (min-width: 768px) {
+  .cells {
+    gap: 16px;
+  }
+
+  .cell {
+    padding: 20px 8px;
+  }
+
+  .unit {
+    font-size: 15px;
+  }
+}
