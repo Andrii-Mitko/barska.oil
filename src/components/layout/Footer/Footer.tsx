@@ -19,9 +19,7 @@ export default function Footer() {
               className={styles.logoImage}
             />
           </Link>
-          <p className={styles.description}>
-            Виробник соняшникової та ріпакової олії. м. Бар, Вінницька обл.
-          </p>
+          <p className={styles.description}>м. Бар, Вінницька обл.</p>
         </div>
 
         <div>
