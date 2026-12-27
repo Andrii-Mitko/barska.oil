@@ -43,6 +43,13 @@ describe("applyLabelPreset", () => {
   });
 });
 
+describe("OIL_LABEL_PRESETS", () => {
+  it("має різний термін придатності для рафінованої та нерафінованої олії", () => {
+    expect(OIL_LABEL_PRESETS.refined.shelfLife).toMatch(/^18 місяців/);
+    expect(OIL_LABEL_PRESETS["cold-pressed"].shelfLife).toMatch(/^12 місяців/);
+  });
+});
+
 describe("labelInfoSchema", () => {
   it("прибирає порожні поля, щоб вони зникли з бази", () => {
     const result = labelInfoSchema.parse({

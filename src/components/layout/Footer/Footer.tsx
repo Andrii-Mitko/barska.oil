@@ -58,7 +58,7 @@ export default function Footer() {
           </h4>
           <ul className={styles.list}>
             <li>Нова Пошта</li>
-            <li>Передоплата за реквізитами</li>
+            <li>Передоплата на рахунок</li>
           </ul>
         </div>
 
@@ -77,7 +77,7 @@ export default function Footer() {
       <div className={styles.bottom}>
         <p>
           Продавець: {SELLER.shortName}, код ЄДРПОУ {SELLER.edrpou},{" "}
-          {SELLER.legalAddress}
+          {SELLER.address}
         </p>
         <p>© {new Date().getFullYear()} Барська Олія. Усі права захищено.</p>
       </div>

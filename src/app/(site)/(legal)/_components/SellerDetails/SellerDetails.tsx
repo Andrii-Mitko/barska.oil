@@ -10,8 +10,7 @@ export default function SellerDetails() {
     <ul>
       <li>{SELLER.fullName}</li>
       <li>Код ЄДРПОУ: {SELLER.edrpou}</li>
-      <li>Місцезнаходження: {SELLER.legalAddress}</li>
-      <li>Адреса виробництва: {SELLER.productionAddress}</li>
+      <li>Адреса: {SELLER.address}</li>
       <li>
         Телефон: <a href={`tel:${SHOP_PHONE}`}>{SHOP_PHONE_DISPLAY}</a>
       </li>
