@@ -7,6 +7,7 @@ import BuyButton from "@/components/ui/BuyButton/BuyButton";
 import AddToCart from "@/components/product/AddToCart/AddToCart";
 import ProductDetails from "@/components/product/ProductDetails/ProductDetails";
 import { connectToDatabase } from "@/lib/db/mongodb";
+import { getOilCharacteristics } from "@/lib/product/oilCharacteristics";
 import { Product } from "@/models/Product";
 import type { ICategory } from "@/types/category";
 import type { IProduct } from "@/types/product";
@@ -222,7 +223,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           </div>
         </div>
 
-        <ProductDetails label={product.label} />
+        <ProductDetails characteristics={getOilCharacteristics(product)} />
       </div>
     </main>
   );

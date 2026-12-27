@@ -230,7 +230,7 @@ export default async function FeedProductPage({ params }: FeedPageProps) {
           </div>
         </div>
 
-        <ProductDetails label={feed.label} />
+        <ProductDetails />
       </div>
     </main>
   );

@@ -1,24 +1,23 @@
 import Link from "next/link";
-import { getLabelRows } from "@/lib/label/labelFields";
+import type { Characteristic } from "@/lib/product/oilCharacteristics";
 import { DELIVERY_PAGE } from "@/lib/shop/legalPages";
 import { DELIVERY_TERMS, DISPATCH_TERM, PAYMENT_TERMS } from "@/lib/shop/terms";
-import type { ILabelInfo } from "@/types/label";
 import styles from "./ProductDetails.module.css";
 
 interface ProductDetailsProps {
-  label?: ILabelInfo;
+  characteristics?: Characteristic[];
 }
 
-export default function ProductDetails({ label }: ProductDetailsProps) {
-  const labelRows = getLabelRows(label);
-
+export default function ProductDetails({
+  characteristics = [],
+}: ProductDetailsProps) {
   return (
     <div className={styles.details}>
-      {labelRows.length > 0 && (
+      {characteristics.length > 0 && (
         <section>
           <h2 className={styles.title}>Характеристики</h2>
           <dl className={styles.list}>
-            {labelRows.map(({ title, value }) => (
+            {characteristics.map(({ title, value }) => (
               <div key={title} className={styles.row}>
                 <dt className={styles.term}>{title}</dt>
                 <dd className={styles.value}>{value}</dd>

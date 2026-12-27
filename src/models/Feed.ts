@@ -1,5 +1,4 @@
 import { Schema, model, models, Model } from "mongoose";
-import { LabelInfoSchema } from "@/models/LabelInfo";
 import type { IFeed } from "@/types/feed";
 
 const FeedSchema = new Schema<IFeed>(
@@ -47,9 +46,6 @@ const FeedSchema = new Schema<IFeed>(
     },
     description: {
       type: String,
-    },
-    label: {
-      type: LabelInfoSchema,
     },
   },
   { timestamps: true },

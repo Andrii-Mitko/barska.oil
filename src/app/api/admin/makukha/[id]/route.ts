@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { Makukha } from "@/models/Makukha";
 import { z } from "zod";
-import { labelInfoSchema } from "@/validations/labelInfo.schema";
 import { priceSchema } from "@/validations/price.schema";
 
 const makukhaUpdateSchema = z.object({
@@ -13,7 +12,6 @@ const makukhaUpdateSchema = z.object({
   inStock: z.boolean(),
   image: z.string().optional(),
   description: z.string().optional(),
-  label: labelInfoSchema.optional(),
 });
 
 export async function PATCH(

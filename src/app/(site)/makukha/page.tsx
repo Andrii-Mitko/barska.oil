@@ -79,7 +79,7 @@ export default async function MakukhaPage() {
           </div>
         </div>
 
-        <ProductDetails label={makukha.label} />
+        <ProductDetails />
       </div>
     </main>
   );

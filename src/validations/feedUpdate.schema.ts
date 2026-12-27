@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { labelInfoSchema } from "@/validations/labelInfo.schema";
 import { priceSchema } from "@/validations/price.schema";
 
 export const feedUpdateSchema = z.object({
@@ -12,8 +11,6 @@ export const feedUpdateSchema = z.object({
   formula: z.string().min(1, "Вкажіть рецептуру"),
 
   description: z.string().optional(),
-
-  label: labelInfoSchema.optional(),
 
   images: z.array(z.string()).default([]),
 });

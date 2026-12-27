@@ -1,5 +1,4 @@
 import { Schema, model, models, Model } from "mongoose";
-import { LabelInfoSchema } from "@/models/LabelInfo";
 import type { IProduct } from "@/types/product";
 import "@/models/Category";
 
@@ -56,9 +55,6 @@ const ProductSchema = new Schema<IProduct>(
     vitaminE: {
       type: Boolean,
       default: false,
-    },
-    label: {
-      type: LabelInfoSchema,
     },
   },
   { timestamps: true },

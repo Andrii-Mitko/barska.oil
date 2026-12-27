@@ -1,5 +1,4 @@
 import type { Types } from "mongoose";
-import type { ILabelInfo } from "@/types/label";
 
 export type PressType = "refined" | "cold-pressed";
 
@@ -17,7 +16,6 @@ export interface IProduct {
   images: string[];
   description?: string;
   vitaminE?: boolean;
-  label?: ILabelInfo;
   createdAt: Date;
   updatedAt: Date;
 }

@@ -1,5 +1,3 @@
-import type { ILabelInfo } from "@/types/label";
-
 export interface IFeed {
   _id: string;
   sku: string;
@@ -12,7 +10,6 @@ export interface IFeed {
   inStock: boolean;
   images: string[];
   description?: string;
-  label?: ILabelInfo;
   createdAt: Date;
   updatedAt: Date;
 }
