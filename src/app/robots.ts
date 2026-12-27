@@ -9,6 +9,10 @@ export default function robots(): MetadataRoute.Robots {
         allow: "/",
         disallow: ["/admin", "/api", "/cart", "/account"],
       },
+      {
+        userAgent: "SentryUptimeBot",
+        allow: "/api/health",
+      },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
   };
