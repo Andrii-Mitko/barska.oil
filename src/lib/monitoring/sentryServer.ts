@@ -11,6 +11,8 @@ export function initServerMonitoring(): void {
     maxBreadcrumbs: 0,
     // Усі catch у проєкті пишуть console.error, звідси помилки й потрапляють у Sentry
     integrations: [Sentry.captureConsoleIntegration({ levels: ["error"] })],
+    // Попередження самого Node.js, наприклад «(node:8) ExperimentalWarning: ...»
+    ignoreErrors: [/^\(node:\d+\) /],
   });
 
   // Vercel зупиняє функцію одразу після відповіді, тож просимо дочекатися відправки
