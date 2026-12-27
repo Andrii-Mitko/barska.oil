@@ -223,7 +223,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
           </div>
         </div>
 
-        <ProductDetails characteristics={getOilCharacteristics(product)} />
+        <ProductDetails
+          characteristics={getOilCharacteristics(
+            product.category.slug,
+            product.volumeMl,
+          )}
+        />
       </div>
     </main>
   );

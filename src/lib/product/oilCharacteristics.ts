@@ -1,9 +1,15 @@
 import { SELLER } from "@/lib/shop/seller";
-import type { IProduct, PressType } from "@/types/product";
+import type { CategorySlug } from "@/types/category";
 
 export interface Characteristic {
   title: string;
   value: string;
+}
+
+interface OilLabel {
+  characteristics: Characteristic[];
+  // Об'єм у мл → маса нетто. Додаємо лише те, що точно є на етикетці
+  netWeights: Record<number, string>;
 }
 
 const MANUFACTURER: Characteristic = {
@@ -12,55 +18,79 @@ const MANUFACTURER: Characteristic = {
 };
 
 // Тексти з етикеток. Вони однакові для всіх об'ємів одного виду олії
-const OIL_CHARACTERISTICS: Record<PressType, Characteristic[]> = {
-  refined: [
-    {
-      title: "Склад",
-      value:
-        "Олія соняшникова рафінована, дезодорована, виморожена, марки П. Без ГМО",
-    },
-    {
-      title: "Харчова цінність у 100 г",
-      value:
-        "899 ккал / 3761 кДж, жири 99,9 г, білки 0 г, вуглеводи 0 г, вітамін Е 80 мг",
-    },
-    {
-      title: "Термін придатності",
-      value:
-        "18 місяців. Дата «Краще спожити до» вказана на упаковці. Після відкриття: 80 діб за температури від 0 до +11 °C або 40 діб від +11 до +25 °C",
-    },
-    MANUFACTURER,
-    { title: "Стандарт", value: "ДСТУ 4492:2005" },
-  ],
-  "cold-pressed": [
-    {
-      title: "Склад",
-      value:
-        "Олія соняшникова нерафінована, холодного пресування, першого віджиму",
-    },
-    {
-      title: "Термін придатності",
-      value: "12 місяців. Дата «Краще спожити до» вказана на упаковці",
-    },
-    MANUFACTURER,
-  ],
+const OIL_LABELS: Record<CategorySlug, OilLabel> = {
+  "sunflower-refined": {
+    characteristics: [
+      {
+        title: "Склад",
+        value:
+          "Олія соняшникова рафінована, дезодорована, виморожена, марки П. Без ГМО",
+      },
+      {
+        title: "Харчова цінність у 100 г",
+        value:
+          "899 ккал / 3761 кДж, жири 99,9 г, білки 0 г, вуглеводи 0 г, вітамін Е 80 мг",
+      },
+      {
+        title: "Термін придатності",
+        value:
+          "18 місяців. Дата «Краще спожити до» вказана на упаковці. Після відкриття: 80 діб за температури від 0 до +11 °C або 40 діб від +11 до +25 °C",
+      },
+      MANUFACTURER,
+      { title: "Стандарт", value: "ДСТУ 4492:2005" },
+    ],
+    netWeights: { 1000: "920 г", 5000: "4600 г", 10000: "9200 г" },
+  },
+  "sunflower-cold-pressed": {
+    characteristics: [
+      {
+        title: "Склад",
+        value:
+          "Олія соняшникова нерафінована, холодного пресування, першого віджиму",
+      },
+      {
+        title: "Термін придатності",
+        value: "12 місяців. Дата «Краще спожити до» вказана на упаковці",
+      },
+      MANUFACTURER,
+    ],
+    netWeights: {},
+  },
+  rapeseed: {
+    characteristics: [
+      {
+        title: "Склад",
+        value:
+          "Олія ріпакова нерафінована, вищого ґатунку, холодного пресування, першого віджиму. Без ГМО",
+      },
+      {
+        title: "Харчова цінність у 100 г",
+        value:
+          "897 ккал / 3756 кДж, жири 99,6 г, білки 0 г, вуглеводи 0 г, вітамін Е 23 мг",
+      },
+      {
+        title: "Термін придатності",
+        value:
+          "24 місяці. Дата виробництва вказана на упаковці. Після відкриття: 12 місяців",
+      },
+      MANUFACTURER,
+      { title: "Стандарт", value: "ДСТУ 8175:2015" },
+    ],
+    netWeights: { 1000: "920 г", 5000: "4600 г" },
+  },
 };
 
-// Маса нетто за об'ємом у мл. Додаємо лише те, що точно є на етикетці
-const NET_WEIGHTS: Record<PressType, Record<number, string>> = {
-  refined: { 5000: "4600 г" },
-  "cold-pressed": {},
-};
+export function getOilCharacteristics(
+  category: CategorySlug,
+  volumeMl: number,
+): Characteristic[] {
+  const label = OIL_LABELS[category];
+  // У базі може з'явитися категорія, для якої текстів ще немає
+  if (!label) return [];
 
-export function getOilCharacteristics({
-  pressType,
-  volumeMl,
-}: Pick<IProduct, "pressType" | "volumeMl">): Characteristic[] {
-  // У базі може трапитися вид олії, для якого текстів ще немає
-  const characteristics = OIL_CHARACTERISTICS[pressType] ?? [];
-  const netWeight = NET_WEIGHTS[pressType]?.[volumeMl];
+  const netWeight = label.netWeights[volumeMl];
 
   return netWeight
-    ? [...characteristics, { title: "Маса нетто", value: netWeight }]
-    : characteristics;
+    ? [...label.characteristics, { title: "Маса нетто", value: netWeight }]
+    : label.characteristics;
 }
