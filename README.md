@@ -45,7 +45,7 @@
 
 ## Реквізити продавця та юридичні сторінки
 
-- Назва, код ЄДРПОУ й адреси — `src/lib/shop/seller.ts`, телефон і пошта — `src/lib/shop/contacts.ts`
+- Адреса продавця — `src/lib/shop/seller.ts`, телефон і пошта — `src/lib/shop/contacts.ts`
 - Умови оплати й доставки, спільні для кошика, товарів і оферти — `src/lib/shop/terms.ts`
 - Тексти сторінок — `src/app/(site)/(legal)/`. Після зміни текстів онови дату `LEGAL_UPDATED_AT` у `src/lib/shop/legalPages.ts`
 - Характеристики олії з етикетки (склад, термін придатності, маса нетто) — `src/lib/product/oilCharacteristics.ts`

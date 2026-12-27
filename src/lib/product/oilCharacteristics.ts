@@ -12,9 +12,9 @@ interface OilLabel {
   netWeights: Record<number, string>;
 }
 
-const MANUFACTURER: Characteristic = {
-  title: "Виробник",
-  value: `${SELLER.shortName}, ${SELLER.address}`,
+const PRODUCTION_ADDRESS: Characteristic = {
+  title: "Адреса виробництва",
+  value: SELLER.address,
 };
 
 // Тексти з етикеток. Вони однакові для всіх об'ємів одного виду олії
@@ -36,10 +36,15 @@ const OIL_LABELS: Record<CategorySlug, OilLabel> = {
         value:
           "18 місяців. Дата «Краще спожити до» вказана на упаковці. Після відкриття: 80 діб за температури від 0 до +11 °C або 40 діб від +11 до +25 °C",
       },
-      MANUFACTURER,
+      PRODUCTION_ADDRESS,
       { title: "Стандарт", value: "ДСТУ 4492:2005" },
     ],
-    netWeights: { 1000: "920 г", 5000: "4600 г", 10000: "9200 г" },
+    netWeights: {
+      1000: "920 г",
+      3000: "2760 г",
+      5000: "4600 г",
+      10000: "9200 г",
+    },
   },
   "sunflower-cold-pressed": {
     characteristics: [
@@ -52,7 +57,7 @@ const OIL_LABELS: Record<CategorySlug, OilLabel> = {
         title: "Термін придатності",
         value: "12 місяців. Дата «Краще спожити до» вказана на упаковці",
       },
-      MANUFACTURER,
+      PRODUCTION_ADDRESS,
     ],
     netWeights: {},
   },
@@ -73,7 +78,7 @@ const OIL_LABELS: Record<CategorySlug, OilLabel> = {
         value:
           "24 місяці. Дата виробництва вказана на упаковці. Після відкриття: 12 місяців",
       },
-      MANUFACTURER,
+      PRODUCTION_ADDRESS,
       { title: "Стандарт", value: "ДСТУ 8175:2015" },
     ],
     netWeights: { 1000: "920 г", 5000: "4600 г" },

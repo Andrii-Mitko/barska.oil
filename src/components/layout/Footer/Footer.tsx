@@ -2,7 +2,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { SHOP_EMAIL, SHOP_PHONE } from "@/lib/shop/contacts";
 import { LEGAL_PAGES } from "@/lib/shop/legalPages";
-import { SELLER } from "@/lib/shop/seller";
 import styles from "./Footer.module.css";
 
 export default function Footer() {
@@ -75,11 +74,7 @@ export default function Footer() {
       </div>
 
       <div className={styles.bottom}>
-        <p>
-          Продавець: {SELLER.shortName}, код ЄДРПОУ {SELLER.edrpou},{" "}
-          {SELLER.address}
-        </p>
-        <p>© {new Date().getFullYear()} Барська Олія. Усі права захищено.</p>
+        © {new Date().getFullYear()} Барська Олія. Усі права захищено.
       </div>
     </footer>
   );

@@ -27,7 +27,7 @@ describe("getOilCharacteristics", () => {
     expect(getValue("sunflower-refined", 1000, title)).toBe("920 г");
     expect(getValue("sunflower-refined", 10000, title)).toBe("9200 г");
     expect(getValue("rapeseed", 5000, title)).toBe("4600 г");
-    expect(getValue("sunflower-refined", 3000, title)).toBeUndefined();
+    expect(getValue("sunflower-refined", 3000, title)).toBe("2760 г");
     expect(getValue("sunflower-cold-pressed", 5000, title)).toBeUndefined();
   });
 
