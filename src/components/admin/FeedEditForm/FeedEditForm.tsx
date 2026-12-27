@@ -28,7 +28,6 @@ export default function FeedEditForm({ feed }: FeedEditFormProps) {
 
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [isSaved, setIsSaved] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -43,7 +42,6 @@ export default function FeedEditForm({ feed }: FeedEditFormProps) {
     }
 
     setIsUploading(true);
-    setIsSaved(false);
     setError(null);
 
     const formData = new FormData();
@@ -69,7 +67,6 @@ export default function FeedEditForm({ feed }: FeedEditFormProps) {
     event.preventDefault();
 
     setIsSaving(true);
-    setIsSaved(false);
     setError(null);
 
     const result = await request(`/api/admin/feed/${feed._id}`, {
@@ -87,14 +84,15 @@ export default function FeedEditForm({ feed }: FeedEditFormProps) {
       }),
     });
 
-    if (result.ok) {
-      setIsSaved(true);
-      router.refresh();
-    } else {
+    if (!result.ok) {
       setError(result.message);
+      setIsSaving(false);
+      return;
     }
 
-    setIsSaving(false);
+    // Повертаємось до списку. Кнопка лишається вимкненою, щоб не зберегти двічі
+    router.push("/admin/feed");
+    router.refresh();
   };
 
   const handleDelete = async () => {
@@ -246,7 +244,7 @@ export default function FeedEditForm({ feed }: FeedEditFormProps) {
           <label htmlFor="inStock">В наявності</label>
         </div>
 
-        <FormMessage error={error} success={isSaved ? "Збережено ✓" : null} />
+        <FormMessage error={error} />
 
         <button className={styles.submit} type="submit" disabled={isSaving}>
           {isSaving ? "Збереження..." : "Зберегти"}

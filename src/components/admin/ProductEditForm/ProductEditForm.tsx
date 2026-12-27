@@ -23,7 +23,6 @@ export default function ProductEditForm({ product }: ProductEditFormProps) {
   const [images, setImages] = useState<string[]>(product.images);
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [isSaved, setIsSaved] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -35,7 +34,6 @@ export default function ProductEditForm({ product }: ProductEditFormProps) {
     if (!file) return;
 
     setIsUploading(true);
-    setIsSaved(false);
     setError(null);
 
     const formData = new FormData();
@@ -60,7 +58,6 @@ export default function ProductEditForm({ product }: ProductEditFormProps) {
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     setIsSaving(true);
-    setIsSaved(false);
     setError(null);
 
     const result = await request(`/api/admin/products/${product._id}`, {
@@ -75,14 +72,15 @@ export default function ProductEditForm({ product }: ProductEditFormProps) {
       }),
     });
 
-    if (result.ok) {
-      setIsSaved(true);
-      router.refresh();
-    } else {
+    if (!result.ok) {
       setError(result.message);
+      setIsSaving(false);
+      return;
     }
 
-    setIsSaving(false);
+    // Повертаємось до списку. Кнопка лишається вимкненою, щоб не зберегти двічі
+    router.push("/admin/products");
+    router.refresh();
   };
 
   const handleDelete = async () => {
@@ -209,7 +207,7 @@ export default function ProductEditForm({ product }: ProductEditFormProps) {
           <label htmlFor="inStock">В наявності</label>
         </div>
 
-        <FormMessage error={error} success={isSaved ? "Збережено ✓" : null} />
+        <FormMessage error={error} />
 
         <button className={styles.submit} type="submit" disabled={isSaving}>
           {isSaving ? "Збереження..." : "Зберегти"}
