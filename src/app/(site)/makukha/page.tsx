@@ -5,6 +5,7 @@ import { connectToDatabase } from "@/lib/db/mongodb";
 import { Makukha } from "@/models/Makukha";
 import type { IMakukha } from "@/types/makukha";
 import AddToCart from "@/components/product/AddToCart/AddToCart";
+import ProductDetails from "@/components/product/ProductDetails/ProductDetails";
 
 import styles from "./makukha.module.css";
 
@@ -77,6 +78,8 @@ export default async function MakukhaPage() {
             />
           </div>
         </div>
+
+        <ProductDetails label={makukha.label} />
       </div>
     </main>
   );

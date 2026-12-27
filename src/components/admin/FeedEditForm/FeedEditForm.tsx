@@ -5,8 +5,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import FormMessage from "@/components/admin/FormMessage/FormMessage";
+import LabelFields from "@/components/admin/LabelFields/LabelFields";
 import { readUploadedUrl, useAdminRequest } from "@/hooks/useAdminRequest";
 import type { IFeed } from "@/types/feed";
+import type { ILabelInfo } from "@/types/label";
 
 import styles from "./FeedEditForm.module.css";
 
@@ -24,6 +26,7 @@ export default function FeedEditForm({ feed }: FeedEditFormProps) {
   const [formula, setFormula] = useState(feed.formula);
   const [inStock, setInStock] = useState(feed.inStock);
   const [description, setDescription] = useState(feed.description ?? "");
+  const [label, setLabel] = useState<ILabelInfo>(feed.label ?? {});
   const [images, setImages] = useState<string[]>(feed.images);
 
   const [isUploading, setIsUploading] = useState(false);
@@ -83,6 +86,7 @@ export default function FeedEditForm({ feed }: FeedEditFormProps) {
         formula,
         inStock,
         description,
+        label,
         images,
       }),
     });
@@ -234,6 +238,8 @@ export default function FeedEditForm({ feed }: FeedEditFormProps) {
             onChange={(event) => setDescription(event.target.value)}
           />
         </div>
+
+        <LabelFields value={label} onChange={setLabel} />
 
         <div className={styles.checkboxRow}>
           <input

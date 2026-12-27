@@ -5,7 +5,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import FormMessage from "@/components/admin/FormMessage/FormMessage";
+import LabelFields from "@/components/admin/LabelFields/LabelFields";
 import { readUploadedUrl, useAdminRequest } from "@/hooks/useAdminRequest";
+import type { ILabelInfo } from "@/types/label";
 import type { IMakukha } from "@/types/makukha";
 
 import styles from "./MakukhaEditForm.module.css";
@@ -23,6 +25,7 @@ export default function MakukhaEditForm({ makukha }: MakukhaEditFormProps) {
   const [pricePerKg, setPricePerKg] = useState(String(makukha.pricePerKg));
   const [inStock, setInStock] = useState(makukha.inStock);
   const [description, setDescription] = useState(makukha.description ?? "");
+  const [label, setLabel] = useState<ILabelInfo>(makukha.label ?? {});
   const [image, setImage] = useState(makukha.image ?? "");
 
   const [isUploading, setIsUploading] = useState(false);
@@ -80,6 +83,7 @@ export default function MakukhaEditForm({ makukha }: MakukhaEditFormProps) {
         inStock,
         image,
         description,
+        label,
       }),
     });
 
@@ -169,6 +173,8 @@ export default function MakukhaEditForm({ makukha }: MakukhaEditFormProps) {
             onChange={(event) => setDescription(event.target.value)}
           />
         </div>
+
+        <LabelFields value={label} onChange={setLabel} />
 
         <div className={styles.checkboxRow}>
           <input

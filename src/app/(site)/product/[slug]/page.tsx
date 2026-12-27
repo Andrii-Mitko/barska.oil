@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import BackButton from "@/components/ui/BackButton/BackButton";
 import BuyButton from "@/components/ui/BuyButton/BuyButton";
 import AddToCart from "@/components/product/AddToCart/AddToCart";
+import ProductDetails from "@/components/product/ProductDetails/ProductDetails";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { Product } from "@/models/Product";
 import type { ICategory } from "@/types/category";
@@ -220,6 +221,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
             </div>
           </div>
         </div>
+
+        <ProductDetails label={product.label} />
       </div>
     </main>
   );

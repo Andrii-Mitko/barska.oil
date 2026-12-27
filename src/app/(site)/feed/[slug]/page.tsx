@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import BackButton from "@/components/ui/BackButton/BackButton";
 import BuyButton from "@/components/ui/BuyButton/BuyButton";
 import AddToCart from "@/components/product/AddToCart/AddToCart";
+import ProductDetails from "@/components/product/ProductDetails/ProductDetails";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { Feed } from "@/models/Feed";
 import type { IFeed } from "@/types/feed";
@@ -228,6 +229,8 @@ export default async function FeedProductPage({ params }: FeedPageProps) {
             </div>
           </div>
         </div>
+
+        <ProductDetails label={feed.label} />
       </div>
     </main>
   );

@@ -1,6 +1,9 @@
 import Link from "next/link";
-import styles from "./Footer.module.css";
 import Image from "next/image";
+import { SHOP_EMAIL, SHOP_PHONE } from "@/lib/shop/contacts";
+import { LEGAL_PAGES } from "@/lib/shop/legalPages";
+import { SELLER } from "@/lib/shop/seller";
+import styles from "./Footer.module.css";
 
 export default function Footer() {
   return (
@@ -26,10 +29,10 @@ export default function Footer() {
           <h4 className={styles.subtitle}>Контакти</h4>
           <ul className={styles.list}>
             <li>
-              <a href="tel:+380677407135">+380 (67) 740-71-35</a>
+              <a href={`tel:${SHOP_PHONE}`}>+380 (67) 740-71-35</a>
             </li>
             <li>
-              <a href="mailto:barskaolia@gmail.com">barskaolia@gmail.com</a>
+              <a href={`mailto:${SHOP_EMAIL}`}>{SHOP_EMAIL}</a>
             </li>
             <li>
               <a
@@ -55,13 +58,28 @@ export default function Footer() {
           </h4>
           <ul className={styles.list}>
             <li>Нова Пошта</li>
-            <li>Післяплата / оплата на рахунок</li>
+            <li>Передоплата за реквізитами</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 className={styles.subtitle}>Покупцям</h4>
+          <ul className={styles.list}>
+            {LEGAL_PAGES.map(({ href, label }) => (
+              <li key={href}>
+                <Link href={href}>{label}</Link>
+              </li>
+            ))}
           </ul>
         </div>
       </div>
 
       <div className={styles.bottom}>
-        © {new Date().getFullYear()} Барська Олія. Усі права захищено.
+        <p>
+          Продавець: {SELLER.shortName}, код ЄДРПОУ {SELLER.edrpou},{" "}
+          {SELLER.legalAddress}
+        </p>
+        <p>© {new Date().getFullYear()} Барська Олія. Усі права захищено.</p>
       </div>
     </footer>
   );

@@ -4,7 +4,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import FormMessage from "@/components/admin/FormMessage/FormMessage";
+import LabelFields from "@/components/admin/LabelFields/LabelFields";
 import { readUploadedUrl, useAdminRequest } from "@/hooks/useAdminRequest";
+import { OIL_LABEL_PRESETS } from "@/lib/label/labelPresets";
+import type { ILabelInfo } from "@/types/label";
 import type { IProduct } from "@/types/product";
 import styles from "./ProductEditForm.module.css";
 
@@ -20,6 +23,7 @@ export default function ProductEditForm({ product }: ProductEditFormProps) {
   const [inStock, setInStock] = useState(product.inStock);
   const [unitsPerBox, setUnitsPerBox] = useState(product.unitsPerBox ?? 1);
   const [description, setDescription] = useState(product.description ?? "");
+  const [label, setLabel] = useState<ILabelInfo>(product.label ?? {});
   const [images, setImages] = useState<string[]>(product.images);
   const [isUploading, setIsUploading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -71,6 +75,7 @@ export default function ProductEditForm({ product }: ProductEditFormProps) {
         inStock,
         unitsPerBox,
         description,
+        label,
         images,
       }),
     });
@@ -198,6 +203,12 @@ export default function ProductEditForm({ product }: ProductEditFormProps) {
             onChange={(event) => setDescription(event.target.value)}
           />
         </div>
+
+        <LabelFields
+          value={label}
+          onChange={setLabel}
+          preset={OIL_LABEL_PRESETS[product.pressType]}
+        />
 
         <div className={styles.checkboxRow}>
           <input

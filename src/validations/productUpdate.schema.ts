@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { labelInfoSchema } from "@/validations/labelInfo.schema";
 import { priceSchema } from "@/validations/price.schema";
 
 export const productUpdateSchema = z.object({
@@ -6,6 +7,7 @@ export const productUpdateSchema = z.object({
   inStock: z.boolean(),
   unitsPerBox: z.coerce.number().int().positive().optional(),
   description: z.string().optional(),
+  label: labelInfoSchema.optional(),
   images: z
     .array(z.string())
     .optional()

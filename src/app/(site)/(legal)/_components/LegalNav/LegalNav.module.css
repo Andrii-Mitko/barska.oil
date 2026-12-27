@@ -1,0 +1,28 @@
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
+.link {
+  padding: 8px 16px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+  color: var(--color-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.active {
+  border-color: var(--color-green);
+  background-color: var(--color-green);
+  color: var(--color-white);
+}
+
+@media (hover: hover) {
+  .link:not(.active):hover {
+    border-color: var(--color-green);
+    color: var(--color-green);
+  }
+}

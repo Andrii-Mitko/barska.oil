@@ -1,8 +1,8 @@
 import { Source_Sans_3, Roboto_Mono, Bad_Script } from "next/font/google";
 import localFont from "next/font/local";
-import { GoogleAnalytics } from "@next/third-parties/google";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
+import SiteGoogleAnalytics from "@/components/analytics/SiteGoogleAnalytics";
 import { SITE_URL, SITE_NAME, DEFAULT_DESCRIPTION } from "@/lib/seo/config";
 
 import "./globals.css";
@@ -87,7 +87,7 @@ export default function RootLayout({
 
         <Analytics />
 
-        {gaId && <GoogleAnalytics gaId={gaId} />}
+        {gaId && <SiteGoogleAnalytics gaId={gaId} />}
       </body>
     </html>
   );

@@ -25,13 +25,13 @@ import {
   estimateCartWeightKg,
   getWarehouseWeightProblem,
 } from "@/lib/cart/cartWeight";
+import { SHOP_PHONE, SHOP_PHONE_DISPLAY } from "@/lib/shop/contacts";
+import { OFFER_PAGE, PRIVACY_PAGE } from "@/lib/shop/legalPages";
+import { DELIVERY_TERMS, DISPATCH_TERM, PAYMENT_TERMS } from "@/lib/shop/terms";
 import type { NpDeliverySelection } from "@/types/novaPoshta";
 import styles from "./cart.module.css";
 import BackButton from "@/components/ui/BackButton/BackButton";
 import NovaPoshtaPicker from "@/components/cart/NovaPoshtaPicker/NovaPoshtaPicker";
-
-const SHOP_PHONE = "+380677407135";
-const SHOP_PHONE_LABEL = "+380 67 740 71 35";
 
 type SubmitError =
   | { kind: "unavailable"; message: string; slugs: string[] }
@@ -322,7 +322,8 @@ export default function CartPage() {
             </p>
             <p className={styles.successText}>{placedOrder.deliveryAddress}</p>
             <p className={styles.successText}>
-              Ми зателефонуємо, щоб підтвердити замовлення.
+              Ми зателефонуємо, щоб підтвердити замовлення, і повідомимо
+              реквізити для оплати.
             </p>
             {placedOrder.telegramUrl && (
               <div className={styles.telegramBox}>
@@ -452,7 +453,10 @@ export default function CartPage() {
           {account.status === "guest" && (
             <p className={styles.accountHint}>
               Маєте кабінет?{" "}
-              <Link href="/account/login?next=/cart" className={styles.callLink}>
+              <Link
+                href="/account/login?next=/cart"
+                className={styles.callLink}
+              >
                 Увійдіть
               </Link>{" "}
               — підставимо ваші дані, а замовлення з&apos;явиться в «Моїх
@@ -573,7 +577,7 @@ export default function CartPage() {
                   <p className={styles.formErrorText}>
                     Або зателефонуйте нам:{" "}
                     <a href={`tel:${SHOP_PHONE}`} className={styles.callLink}>
-                      {SHOP_PHONE_LABEL}
+                      {SHOP_PHONE_DISPLAY}
                     </a>
                   </p>
                 </>
@@ -588,7 +592,7 @@ export default function CartPage() {
                     Або просто зателефонуйте нам — оформимо замовлення по
                     телефону:{" "}
                     <a href={`tel:${SHOP_PHONE}`} className={styles.callLink}>
-                      {SHOP_PHONE_LABEL}
+                      {SHOP_PHONE_DISPLAY}
                     </a>
                   </p>
                 </>
@@ -608,6 +612,12 @@ export default function CartPage() {
             />
           </div>
 
+          <ul className={styles.terms}>
+            <li>Оплата: {PAYMENT_TERMS}.</li>
+            <li>Відправляємо {DISPATCH_TERM}.</li>
+            <li>Доставка: {DELIVERY_TERMS}.</li>
+          </ul>
+
           <button
             className={styles.submit}
             type="submit"
@@ -615,6 +625,18 @@ export default function CartPage() {
           >
             {isSubmitting ? "Надсилаємо..." : "Оформити замовлення"}
           </button>
+
+          <p className={styles.consent}>
+            Натискаючи кнопку, ви погоджуєтеся з умовами{" "}
+            <Link href={OFFER_PAGE.href} target="_blank">
+              публічної оферти
+            </Link>{" "}
+            та{" "}
+            <Link href={PRIVACY_PAGE.href} target="_blank">
+              політикою конфіденційності
+            </Link>
+            .
+          </p>
         </form>
       </div>
     </div>

@@ -1,3 +1,5 @@
+import type { ILabelInfo } from "@/types/label";
+
 export interface IMakukha {
   _id: string;
   name: string;
@@ -5,6 +7,7 @@ export interface IMakukha {
   inStock: boolean;
   image?: string;
   description?: string;
+  label?: ILabelInfo;
   createdAt: Date;
   updatedAt: Date;
 }

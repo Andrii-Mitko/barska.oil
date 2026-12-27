@@ -1,4 +1,5 @@
 import { Schema, model, models, Model } from "mongoose";
+import { LabelInfoSchema } from "@/models/LabelInfo";
 import type { IMakukha } from "@/types/makukha";
 
 const MakukhaSchema = new Schema<IMakukha>(
@@ -27,6 +28,10 @@ const MakukhaSchema = new Schema<IMakukha>(
 
     description: {
       type: String,
+    },
+
+    label: {
+      type: LabelInfoSchema,
     },
   },
   {

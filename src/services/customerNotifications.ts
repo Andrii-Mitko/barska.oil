@@ -54,7 +54,7 @@ export function buildNotificationText(
 
   switch (type) {
     case "received":
-      return `🛒 Замовлення ${number} прийнято.\nСума: ${order.totalSum} ₴.\nДоставка: ${order.deliveryAddress}\nМи зателефонуємо, щоб підтвердити замовлення.`;
+      return `🛒 Замовлення ${number} прийнято.\nСума: ${order.totalSum} ₴.\nДоставка: ${order.deliveryAddress}\nМи зателефонуємо, щоб підтвердити замовлення, і повідомимо реквізити для оплати.`;
     case "confirmed":
       return `✅ Замовлення ${number} підтверджено.\nСума: ${order.totalSum} ₴. Готуємо до відправлення.`;
     case "shipped":

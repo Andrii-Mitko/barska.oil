@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { isGoogleEnabled } from "@/lib/auth/auth";
 import { getSafeNextPath } from "@/lib/auth/safeNextPath";
+import { PRIVACY_PAGE } from "@/lib/shop/legalPages";
 import { getCustomerSession } from "@/services/customerSession";
 import LoginForm from "./_components/LoginForm/LoginForm";
 import styles from "../account.module.css";
@@ -11,7 +13,10 @@ export const metadata: Metadata = {
 };
 
 interface LoginPageProps {
-  searchParams: Promise<{ next?: string | string[]; error?: string | string[] }>;
+  searchParams: Promise<{
+    next?: string | string[];
+    error?: string | string[];
+  }>;
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
@@ -37,6 +42,10 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             googleEnabled={isGoogleEnabled}
             googleFailed={error !== undefined}
           />
+          <p className={styles.consent}>
+            Входячи, ви погоджуєтеся з{" "}
+            <Link href={PRIVACY_PAGE.href}>політикою конфіденційності</Link>.
+          </p>
         </div>
       </div>
     </div>
