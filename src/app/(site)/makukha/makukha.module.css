@@ -1,7 +1,10 @@
 .page {
-  padding-top: 48px;
-  padding-bottom: 80px;
+  padding-top: 20px;
   background-color: var(--color-cream);
+}
+
+.inner {
+  padding-bottom: 32px;
 }
 
 .eyebrow {
@@ -14,14 +17,14 @@
 .content {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 40px;
+  gap: 20px;
 }
 
 .imageWrapper {
   position: relative;
   overflow: hidden;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  height: clamp(220px, 36svh, 420px);
   background-color: var(--color-white);
   border: 1px solid var(--color-border);
 }
@@ -49,14 +52,14 @@
 }
 
 .title {
-  margin-bottom: 20px;
+  margin-bottom: 12px;
   color: var(--color-green-dark);
-  font-size: clamp(32px, 7vw, 48px);
+  font-size: clamp(28px, 7vw, 48px);
   line-height: 1.1;
 }
 
 .description {
-  margin-bottom: 24px;
+  margin-top: 24px;
   color: var(--color-muted);
   font-size: 16px;
   line-height: 1.7;
@@ -64,7 +67,6 @@
 
 .availability {
   width: fit-content;
-  margin-bottom: 8px;
   padding: 6px 10px;
   font-size: 13px;
   font-weight: 600;
@@ -80,23 +82,14 @@
   color: #a33229;
 }
 
-.price {
-  margin-bottom: 8px;
-  font-family: var(--font-number), monospace;
-  font-size: 28px;
-  font-weight: 700;
-  color: var(--color-green-dark);
-}
-
-.unit {
-  margin-bottom: 8px;
-  color: var(--color-muted);
-  font-size: 14px;
-}
-
 @media (min-width: 768px) {
   .page {
     padding-top: 64px;
+    padding-bottom: 80px;
+  }
+
+  .inner {
+    padding-bottom: 0;
   }
 
   .content {
@@ -106,6 +99,7 @@
   }
 
   .imageWrapper {
+    height: auto;
     aspect-ratio: 1 / 1;
   }
 }

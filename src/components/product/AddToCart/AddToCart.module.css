@@ -2,16 +2,14 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-top: 24px;
-  padding-top: 24px;
-  border-top: 1px solid var(--color-border);
+  width: 100%;
+  margin-top: 16px;
 }
 
 .controls {
   display: flex;
   align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
+  gap: 12px;
 }
 
 .quantity {
@@ -20,16 +18,22 @@
   border: 1px solid var(--color-border);
 }
 
-.currentPrice {
-  font-family: var(--font-number), monospace;
-  font-size: 24px;
-  font-weight: 700;
+.price {
+  font-family: var(--font-heading), serif;
+  font-size: 36px;
+  font-weight: 600;
+  line-height: 1;
   color: var(--color-green-dark);
 }
 
+.unit {
+  font-size: 20px;
+  color: var(--color-muted);
+}
+
 .quantityButton {
-  width: 40px;
-  height: 44px;
+  width: 44px;
+  height: 48px;
   border: none;
   background-color: var(--color-white);
   font-size: 18px;
@@ -49,8 +53,8 @@
 
 .addButton {
   flex: 1;
-  min-height: 44px;
-  padding: 0 24px;
+  min-height: 50px;
+  padding: 0 12px;
   border: none;
   background-color: var(--color-green);
   color: var(--color-white);
@@ -119,7 +123,16 @@
 
 @media (min-width: 480px) {
   .addButton {
-    flex: none;
-    min-width: 200px;
+    flex: 0 1 200px;
+  }
+}
+
+@media (min-width: 768px) {
+  .wrapper {
+    margin-top: 28px;
+  }
+
+  .price {
+    font-size: 42px;
   }
 }

@@ -5,9 +5,11 @@ import type { Metadata } from "next";
 import BackButton from "@/components/ui/BackButton/BackButton";
 import BuyButton from "@/components/ui/BuyButton/BuyButton";
 import AddToCart from "@/components/product/AddToCart/AddToCart";
+import MobileCartBar from "@/components/product/MobileCartBar/MobileCartBar";
 import ProductDetails from "@/components/product/ProductDetails/ProductDetails";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { Feed } from "@/models/Feed";
+import type { CartProduct } from "@/types/cart";
 import type { IFeed } from "@/types/feed";
 import { SITE_NAME, SITE_URL } from "@/lib/seo/config";
 
@@ -148,6 +150,14 @@ export default async function FeedProductPage({ params }: FeedPageProps) {
   }
 
   const feedJsonLd = getFeedJsonLd(feed);
+  const cartProduct: CartProduct = {
+    productSlug: feed.slug,
+    productName: feed.name,
+    pricePerUnit: feed.price,
+    image: feed.images[0],
+    unit: "шт",
+    weightKg: feed.weightKg,
+  };
 
   return (
     <main className={styles.page}>
@@ -184,7 +194,21 @@ export default async function FeedProductPage({ params }: FeedPageProps) {
 
             <h1 className={styles.title}>{feed.name}</h1>
 
-            <p className={styles.brand}>{feed.brand}</p>
+            <div className={styles.meta}>
+              <p className={styles.brand}>{feed.brand}</p>
+
+              {feed.inStock ? (
+                <span className={styles.inStock}>В наявності</span>
+              ) : (
+                <span className={styles.outOfStock}>Немає в наявності</span>
+              )}
+            </div>
+
+            <AddToCart product={cartProduct} inStock={feed.inStock} />
+
+            <div className={styles.buy}>
+              <BuyButton productName={feed.name} inStock={feed.inStock} />
+            </div>
 
             <div className={styles.details}>
               <div className={styles.detail}>
@@ -198,40 +222,16 @@ export default async function FeedProductPage({ params }: FeedPageProps) {
               </div>
             </div>
 
-            <p className={styles.price}>{feed.price} ₴</p>
-
-            <div className={styles.stock}>
-              {feed.inStock ? (
-                <span className={styles.inStock}>В наявності</span>
-              ) : (
-                <span className={styles.outOfStock}>Немає в наявності</span>
-              )}
-            </div>
-
             {feed.description && (
               <p className={styles.description}>{feed.description}</p>
             )}
-
-            <div className={styles.buy}>
-              <BuyButton productName={feed.name} inStock={feed.inStock} />
-            </div>
-
-            <div className={styles.orderForm}>
-              <AddToCart
-                productSlug={feed.slug}
-                productName={feed.name}
-                pricePerUnit={feed.price}
-                inStock={feed.inStock}
-                image={feed.images[0]}
-                unit="шт"
-                weightKg={feed.weightKg}
-              />
-            </div>
           </div>
         </div>
 
         <ProductDetails />
       </div>
+
+      <MobileCartBar product={cartProduct} inStock={feed.inStock} />
     </main>
   );
 }

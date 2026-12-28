@@ -5,10 +5,12 @@ import type { Metadata } from "next";
 import BackButton from "@/components/ui/BackButton/BackButton";
 import BuyButton from "@/components/ui/BuyButton/BuyButton";
 import AddToCart from "@/components/product/AddToCart/AddToCart";
+import MobileCartBar from "@/components/product/MobileCartBar/MobileCartBar";
 import ProductDetails from "@/components/product/ProductDetails/ProductDetails";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { getOilCharacteristics } from "@/lib/product/oilCharacteristics";
 import { Product } from "@/models/Product";
+import type { CartProduct } from "@/types/cart";
 import type { ICategory } from "@/types/category";
 import type { IProduct } from "@/types/product";
 import { SITE_NAME, SITE_URL } from "@/lib/seo/config";
@@ -154,6 +156,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
   }
 
   const productJsonLd = getProductJsonLd(product);
+  const cartProduct: CartProduct = {
+    productSlug: product.slug,
+    productName: product.name,
+    pricePerUnit: product.price,
+    image: product.images[0],
+    volumeMl: product.volumeMl,
+  };
 
   return (
     <main className={styles.productPage}>
@@ -174,7 +183,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
                 src={product.images[0]}
                 alt={product.name}
                 fill
-                sizes="(max-width: 767px) 100vw, 50vw"
+                sizes="50vw"
                 className={styles.image}
                 priority
               />
@@ -190,11 +199,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
             <h1 className={styles.title}>{product.name}</h1>
 
-            <p className={styles.volume}>{product.volumeMl} мл</p>
+            <div className={styles.meta}>
+              <p className={styles.volume}>{product.volumeMl} мл</p>
 
-            <p className={styles.price}>{product.price} ₴</p>
-
-            <div className={styles.stock}>
               {product.inStock ? (
                 <span className={styles.inStock}>Готово до відправки</span>
               ) : (
@@ -202,24 +209,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
               )}
             </div>
 
-            {product.description && (
-              <p className={styles.description}>{product.description}</p>
-            )}
+            <AddToCart product={cartProduct} inStock={product.inStock} />
 
             <div className={styles.buy}>
               <BuyButton productName={product.name} inStock={product.inStock} />
             </div>
 
-            <div className={styles.orderForm}>
-              <AddToCart
-                productSlug={product.slug}
-                productName={product.name}
-                pricePerUnit={product.price}
-                inStock={product.inStock}
-                image={product.images[0]}
-                volumeMl={product.volumeMl}
-              />
-            </div>
+            {product.description && (
+              <p className={styles.description}>{product.description}</p>
+            )}
           </div>
         </div>
 
@@ -230,6 +228,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
           )}
         />
       </div>
+
+      <MobileCartBar product={cartProduct} inStock={product.inStock} />
     </main>
   );
 }

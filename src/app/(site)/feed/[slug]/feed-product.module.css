@@ -1,7 +1,6 @@
 .page {
   min-height: 100vh;
-  padding-top: 48px;
-  padding-bottom: 80px;
+  padding-top: 20px;
   background-color: var(--color-cream);
 }
 
@@ -11,12 +10,13 @@
   margin-right: auto;
   margin-left: auto;
   padding-right: var(--container-padding);
+  padding-bottom: 32px;
   padding-left: var(--container-padding);
 }
 
 .product {
   display: grid;
-  gap: 40px;
+  gap: 20px;
 }
 
 .imageWrapper {
@@ -50,7 +50,7 @@
 }
 
 .category {
-  margin-bottom: 12px;
+  margin-bottom: 8px;
   color: var(--color-green);
   font-family: var(--font-body), sans-serif;
   font-size: 12px;
@@ -62,13 +62,20 @@
 
 .title {
   color: var(--color-green-dark);
-  font-size: clamp(42px, 10vw, 72px);
+  font-size: clamp(28px, 8vw, 42px);
   font-weight: 600;
-  line-height: 0.95;
+  line-height: 1;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 10px;
 }
 
 .brand {
-  margin-top: 16px;
   color: var(--color-muted);
   font-size: 17px;
 }
@@ -100,19 +107,6 @@
   font-weight: 500;
 }
 
-.price {
-  margin-top: 28px;
-  color: var(--color-green-dark);
-  font-family: var(--font-heading), serif;
-  font-size: 42px;
-  font-weight: 600;
-  line-height: 1;
-}
-
-.stock {
-  margin-top: 16px;
-}
-
 .inStock,
 .outOfStock {
   display: inline-block;
@@ -141,20 +135,17 @@
 
 .buy {
   width: 100%;
-  margin-top: 32px;
-}
-
-.orderForm {
-  width: 100%;
   margin-top: 24px;
-  padding-top: 24px;
-  border-top: 1px solid var(--color-border);
 }
 
 @media (min-width: 768px) {
   .page {
     padding-top: 80px;
     padding-bottom: 110px;
+  }
+
+  .container {
+    padding-bottom: 0;
   }
 
   .product {
@@ -167,8 +158,18 @@
     aspect-ratio: 4 / 3;
   }
 
+  .title {
+    font-size: clamp(36px, 5.6vw, 72px);
+    line-height: 0.95;
+  }
+
+  .category {
+    margin-bottom: 12px;
+  }
+
   .buy {
     width: auto;
+    margin-top: 32px;
   }
 }
 

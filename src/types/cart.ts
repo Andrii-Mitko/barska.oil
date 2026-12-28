@@ -8,3 +8,6 @@ export interface CartItem {
   weightKg?: number;
   volumeMl?: number;
 }
+
+/** Товар, який ще не поклали в кошик: кількість обирає покупець */
+export type CartProduct = Omit<CartItem, "quantity">;

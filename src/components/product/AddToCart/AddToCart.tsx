@@ -1,97 +1,74 @@
 "use client";
 
 import { useState } from "react";
-import { useCart } from "@/context/CartContext";
+import { useAddToCart } from "@/hooks/useAddToCart";
+import { ADD_TO_CART_ID } from "@/lib/cart/addToCartId";
+import type { CartProduct } from "@/types/cart";
 import styles from "./AddToCart.module.css";
 
 interface AddToCartProps {
-  productSlug: string;
-  productName: string;
-  pricePerUnit: number;
+  product: CartProduct;
   inStock: boolean;
-  image?: string;
-  unit?: "шт" | "кг";
-  weightKg?: number;
-  volumeMl?: number;
 }
 
-export default function AddToCart({
-  productSlug,
-  productName,
-  pricePerUnit,
-  inStock,
-  image,
-  unit = "шт",
-  weightKg,
-  volumeMl,
-}: AddToCartProps) {
-  const { addItem } = useCart();
+export default function AddToCart({ product, inStock }: AddToCartProps) {
+  const { add, isAdded } = useAddToCart(product);
   const [quantity, setQuantity] = useState(1);
-  const [isAdded, setIsAdded] = useState(false);
-
-  const handleAdd = () => {
-    addItem({
-      productSlug,
-      productName,
-      pricePerUnit,
-      quantity,
-      image,
-      unit,
-      weightKg,
-      volumeMl,
-    });
-
-    setIsAdded(true);
-    setTimeout(() => setIsAdded(false), 2000);
-  };
-
-  if (!inStock) {
-    return (
-      <div className={styles.wrapper}>
-        <p className={styles.outOfStock}>Товар тимчасово відсутній</p>
-
-        <a href="tel:+380677407135" className={styles.outOfStockCall}>
-          Уточнити появу за телефоном
-        </a>
-      </div>
-    );
-  }
+  const { pricePerUnit, unit = "шт" } = product;
 
   return (
     <div className={styles.wrapper}>
-      <p className={styles.currentPrice}>
-        {pricePerUnit} ₴/{unit}
+      <p className={styles.price}>
+        {pricePerUnit} ₴<span className={styles.unit}>/{unit}</span>
       </p>
 
-      <div className={styles.controls}>
-        <div className={styles.quantity}>
-          <button
-            type="button"
-            className={styles.quantityButton}
-            onClick={() => setQuantity((qty) => Math.max(1, qty - 1))}
-          >
-            −
-          </button>
+      {inStock ? (
+        <>
+          <div className={styles.controls} id={ADD_TO_CART_ID}>
+            <div className={styles.quantity}>
+              <button
+                type="button"
+                className={styles.quantityButton}
+                aria-label="Зменшити кількість"
+                onClick={() => setQuantity((qty) => Math.max(1, qty - 1))}
+              >
+                −
+              </button>
 
-          <span className={styles.quantityValue}>{quantity}</span>
+              <span className={styles.quantityValue}>{quantity}</span>
 
-          <button
-            type="button"
-            className={styles.quantityButton}
-            onClick={() => setQuantity((qty) => qty + 1)}
-          >
-            +
-          </button>
-        </div>
+              <button
+                type="button"
+                className={styles.quantityButton}
+                aria-label="Збільшити кількість"
+                onClick={() => setQuantity((qty) => qty + 1)}
+              >
+                +
+              </button>
+            </div>
 
-        <button type="button" className={styles.addButton} onClick={handleAdd}>
-          {isAdded ? "Додано ✓" : "Додати в кошик"}
-        </button>
-      </div>
+            <button
+              type="button"
+              className={styles.addButton}
+              onClick={() => add(quantity)}
+            >
+              {isAdded ? "Додано ✓" : "Додати в кошик"}
+            </button>
+          </div>
 
-      <p className={styles.totalPrice}>
-        Разом: <strong>{pricePerUnit * quantity} ₴</strong>
-      </p>
+          <p className={styles.totalPrice}>
+            Разом: <strong>{pricePerUnit * quantity} ₴</strong>
+          </p>
+        </>
+      ) : (
+        <>
+          <p className={styles.outOfStock}>Товар тимчасово відсутній</p>
+
+          <a href="tel:+380677407135" className={styles.outOfStockCall}>
+            Уточнити появу за телефоном
+          </a>
+        </>
+      )}
     </div>
   );
 }

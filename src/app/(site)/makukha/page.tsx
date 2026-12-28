@@ -3,8 +3,10 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { Makukha } from "@/models/Makukha";
+import type { CartProduct } from "@/types/cart";
 import type { IMakukha } from "@/types/makukha";
 import AddToCart from "@/components/product/AddToCart/AddToCart";
+import MobileCartBar from "@/components/product/MobileCartBar/MobileCartBar";
 import ProductDetails from "@/components/product/ProductDetails/ProductDetails";
 
 import styles from "./makukha.module.css";
@@ -28,9 +30,17 @@ export default async function MakukhaPage() {
     notFound();
   }
 
+  const cartProduct: CartProduct = {
+    productSlug: "makukha",
+    productName: makukha.name,
+    pricePerUnit: makukha.pricePerKg,
+    image: makukha.image,
+    unit: "кг",
+  };
+
   return (
     <main className={styles.page}>
-      <div className="container">
+      <div className={`container ${styles.inner}`}>
         <p className={styles.eyebrow}>Власне виробництво</p>
 
         <div className={styles.content}>
@@ -54,10 +64,6 @@ export default async function MakukhaPage() {
           <div className={styles.info}>
             <h1 className={styles.title}>{makukha.name}</h1>
 
-            {makukha.description && (
-              <p className={styles.description}>{makukha.description}</p>
-            )}
-
             <p
               className={`${styles.availability} ${
                 makukha.inStock ? styles.available : styles.unavailable
@@ -66,21 +72,18 @@ export default async function MakukhaPage() {
               {makukha.inStock ? "В наявності" : "Немає в наявності"}
             </p>
 
-            <p className={styles.unit}>за 1 кг</p>
+            <AddToCart product={cartProduct} inStock={makukha.inStock} />
 
-            <AddToCart
-              productSlug="makukha"
-              productName={makukha.name}
-              pricePerUnit={makukha.pricePerKg}
-              inStock={makukha.inStock}
-              image={makukha.image}
-              unit="кг"
-            />
+            {makukha.description && (
+              <p className={styles.description}>{makukha.description}</p>
+            )}
           </div>
         </div>
 
         <ProductDetails />
       </div>
+
+      <MobileCartBar product={cartProduct} inStock={makukha.inStock} />
     </main>
   );
 }

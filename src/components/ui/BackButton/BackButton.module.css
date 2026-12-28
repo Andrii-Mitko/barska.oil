@@ -8,7 +8,13 @@
   color: var(--color-muted);
   font-size: 14px;
   font-weight: 600;
-  margin-bottom: 24px;
+  margin-bottom: 16px;
+}
+
+@media (min-width: 768px) {
+  .backButton {
+    margin-bottom: 24px;
+  }
 }
 
 .backButton:hover {

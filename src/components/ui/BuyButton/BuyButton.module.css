@@ -50,6 +50,7 @@
 @media (min-width: 768px) {
   .buttons {
     flex-direction: row;
+    flex-wrap: wrap;
   }
 
   .viberButton,
