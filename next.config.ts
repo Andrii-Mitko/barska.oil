@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { withSentryConfig } from "@sentry/nextjs/config";
+import { getSecurityHeaders } from "./src/lib/security/securityHeaders";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
@@ -17,6 +18,18 @@ const nextConfig: NextConfig = {
         hostname: "res.cloudinary.com",
       },
     ],
+  },
+
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: getSecurityHeaders({
+          isDev: process.env.NODE_ENV === "development",
+          sentryDsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
+        }),
+      },
+    ];
   },
 };
 
