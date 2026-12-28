@@ -6,7 +6,7 @@ import TrustBar from "@/components/sections/TrustBar/TrustBar";
 import ProductShowcase from "@/components/sections/ProductShowcase/ProductShowcase";
 import FarmSupply from "@/components/sections/FarmSupply/FarmSupply";
 import NewYearGreeting from "@/components/NewYear/NewYearGreeting/NewYearGreeting";
-import { isNewYear } from "@/lib/season";
+import { isNewYearSeason } from "@/lib/season";
 import NewYearPoster from "@/components/NewYear/NewYearPoster/NewYearPoster";
 import styles from "./page.module.css";
 
@@ -17,6 +17,8 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
+  const isNewYear = isNewYearSeason();
+
   return (
     <div className={styles.page}>
       <HeroSection />

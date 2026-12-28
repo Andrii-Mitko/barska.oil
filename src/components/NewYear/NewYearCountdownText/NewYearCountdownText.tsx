@@ -1,6 +1,6 @@
 "use client";
 
-import { useCurrentMinute } from "@/hooks/useCurrentMinute";
+import { useCurrentSecond } from "@/hooks/useCurrentSecond";
 import { formatCountdown, getNewYearCountdown } from "@/lib/newYearCountdown";
 
 interface NewYearCountdownTextProps {
@@ -11,8 +11,10 @@ interface NewYearCountdownTextProps {
 export default function NewYearCountdownText({
   fallback,
 }: NewYearCountdownTextProps) {
-  const minute = useCurrentMinute();
-  const countdown = minute === null ? null : getNewYearCountdown(minute);
+  const second = useCurrentSecond();
+  const countdown = second === null ? null : getNewYearCountdown(second);
 
-  return countdown ? `До Нового року ${formatCountdown(countdown)}!` : fallback;
+  return countdown
+    ? `До Нового року: ${formatCountdown(countdown)}.`
+    : fallback;
 }

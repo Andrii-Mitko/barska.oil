@@ -1,6 +1,6 @@
 "use client";
 
-import { useCurrentMinute } from "@/hooks/useCurrentMinute";
+import { useCurrentSecond } from "@/hooks/useCurrentSecond";
 import {
   formatCountdown,
   getCountdownParts,
@@ -9,12 +9,12 @@ import {
 import styles from "./NewYearCountdown.module.css";
 
 // Тримає місце, доки браузер не порахує час, щоб сторінка не стрибала
-const PLACEHOLDER = { year: 0, days: 0, hours: 0, minutes: 0 };
+const PLACEHOLDER = { year: 0, days: 0, hours: 0, minutes: 0, seconds: 0 };
 
 export default function NewYearCountdown() {
-  const minute = useCurrentMinute();
-  const isReady = minute !== null;
-  const countdown = isReady ? getNewYearCountdown(minute) : PLACEHOLDER;
+  const second = useCurrentSecond();
+  const isReady = second !== null;
+  const countdown = isReady ? getNewYearCountdown(second) : PLACEHOLDER;
 
   if (!countdown) return null;
 

@@ -1,8 +1,10 @@
 import Image from "next/image";
-import { isNewYear } from "@/lib/season";
+import { isNewYearSeason } from "@/lib/season";
 import styles from "./HeroSection.module.css";
 
 export default function HeroSection() {
+  const isNewYear = isNewYearSeason();
+
   return (
     <section className={styles.hero}>
       <div className={styles.content}>
