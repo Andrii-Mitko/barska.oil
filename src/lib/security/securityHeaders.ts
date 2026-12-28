@@ -8,9 +8,10 @@ interface Header {
   value: string;
 }
 
-// Режим звіту: браузер нічого не блокує, лише пише порушення в консоль.
-// Щоб увімкнути захист, заміни на "Content-Security-Policy".
-export const CSP_HEADER = "Content-Security-Policy-Report-Only";
+// Браузер блокує все, чого немає у списку нижче. Підключаєш новий сервіс
+// (карту, чат, віджет) — додай сюди його адресу. Щоб лише перевірити список,
+// нічого не блокуючи, тимчасово заміни на "Content-Security-Policy-Report-Only".
+export const CSP_HEADER = "Content-Security-Policy";
 
 const GOOGLE_TAG = "https://www.googletagmanager.com";
 const GOOGLE_ANALYTICS = "https://*.google-analytics.com";
