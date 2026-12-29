@@ -31,6 +31,9 @@ export async function GET(request: Request) {
     return NextResponse.json(result);
   } catch (error) {
     console.error("Cron reviews error:", error);
+    // Частину відгуків могли встигнути зберегти
+    refreshReviewPages();
+
     return NextResponse.json({ error: "Reviews failed" }, { status: 502 });
   }
 }

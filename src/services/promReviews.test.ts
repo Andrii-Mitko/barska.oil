@@ -4,12 +4,15 @@ import { syncPromReviews } from "@/services/promReviews";
 
 const db = vi.hoisted(() => ({
   bulkWrite: vi.fn(),
+  countDocuments: vi.fn(),
   findById: vi.fn(),
   updateOne: vi.fn(),
 }));
 const prom = vi.hoisted(() => ({ parsePromReviews: vi.fn() }));
 
-vi.mock("@/models/Review", () => ({ Review: { bulkWrite: db.bulkWrite } }));
+vi.mock("@/models/Review", () => ({
+  Review: { bulkWrite: db.bulkWrite, countDocuments: db.countDocuments },
+}));
 vi.mock("@/models/PromReviewSync", () => ({
   PromReviewSync: { findById: db.findById, updateOne: db.updateOne },
 }));
@@ -46,6 +49,7 @@ describe("syncPromReviews", () => {
     vi.stubGlobal("fetch", fetchMock);
     fetchMock.mockImplementation(() => Promise.resolve(new Response("html")));
     db.updateOne.mockResolvedValue({});
+    db.countDocuments.mockResolvedValue(838);
   });
 
   it("новий відгук додає, а той, що вже є в базі, не чіпає", async () => {
@@ -106,6 +110,22 @@ describe("syncPromReviews", () => {
       nextPage: 41,
       isFullyLoaded: false,
     });
+  });
+
+  it("якщо в базі менше, ніж на Prom, довантажує решту", async () => {
+    setState({ isFullyLoaded: true, nextPage: 1 });
+    db.countDocuments.mockResolvedValue(1);
+    db.bulkWrite.mockResolvedValue({ upsertedIds: {} });
+    prom.parsePromReviews.mockReturnValue({
+      reviews: [review()],
+      lastPage: 3,
+    });
+
+    const result = await syncPromReviews({ timeBudgetMs: 5000 });
+
+    // Перша сторінка вся знайома, але зупинятися рано
+    expect(fetchedPages()).toEqual(["/page_1", "/page_2", "/page_3"]);
+    expect(result).toMatchObject({ isFullyLoaded: true, isFirstLoad: true });
   });
 
   it("помилку Prom записує для адмінки", async () => {

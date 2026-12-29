@@ -92,6 +92,26 @@ function readReview(item: HTMLElement): PromReview | null {
   };
 }
 
+// Посилання на сторінки Prom малює скриптом, тому в HTML є лише їхня кількість
+function readLastPage(root: HTMLElement): number {
+  const lastPage = Number(
+    root
+      .querySelector("[data-pagination-pages-count]")
+      ?.getAttribute("data-pagination-pages-count"),
+  );
+
+  if (Number.isInteger(lastPage) && lastPage > 0) return lastPage;
+
+  // Наступна сторінка є, а скільки їх — не зрозуміли. Мовчки зупинятися не можна
+  if (root.querySelector('link[rel="next"]')) {
+    throw new Error(
+      "Prom змінив сторінку відгуків, не видно, скільки сторінок",
+    );
+  }
+
+  return 1;
+}
+
 /** Розбирає сторінку «Відгуки про компанію» на Prom. Кидає помилку, якщо Prom її змінив */
 export function parsePromReviews(html: string): PromReviewsPage {
   const root = parse(html);
@@ -111,10 +131,5 @@ export function parsePromReviews(html: string): PromReviewsPage {
     throw new Error("Prom змінив сторінку відгуків, не можемо її прочитати");
   }
 
-  const pages = root
-    .querySelectorAll('a[href*="/testimonials/page_"]')
-    .map((link) => Number(link.getAttribute("href")?.match(/page_(\d+)/)?.[1]))
-    .filter(Number.isInteger);
-
-  return { reviews, lastPage: Math.max(1, ...pages) };
+  return { reviews, lastPage: readLastPage(root) };
 }

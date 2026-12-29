@@ -67,6 +67,12 @@ async function saveNewReviews(reviews: PromReview[]): Promise<PromReview[]> {
   return Object.keys(result.upsertedIds).map((index) => reviews[Number(index)]);
 }
 
+// Останню сторінку не рахуємо, вона майже завжди неповна
+async function hasGaps(lastPage: number, perPage: number): Promise<boolean> {
+  const saved = await Review.countDocuments({ source: "prom" });
+  return saved < (lastPage - 1) * perPage;
+}
+
 async function saveState(state: Partial<IPromReviewSync>): Promise<void> {
   const { error, ...rest } = state;
 
@@ -95,7 +101,7 @@ export async function syncPromReviews({
 }): Promise<PromSyncResult> {
   const deadline = Date.now() + timeBudgetMs;
   const state = await getPromSyncState();
-  const isFirstLoad = !state?.isFullyLoaded;
+  let isFirstLoad = !state?.isFullyLoaded;
 
   let page = isFirstLoad ? (state?.nextPage ?? 1) : 1;
   let isFullyLoaded = !isFirstLoad;
@@ -106,6 +112,12 @@ export async function syncPromReviews({
     while (true) {
       const { reviews, lastPage } = await fetchPage(page);
       const fresh = await saveNewReviews(reviews);
+
+      // У базі помітно менше, ніж на Prom: минулого разу завантажили не все
+      if (!isFirstLoad && (await hasGaps(lastPage, reviews.length))) {
+        isFirstLoad = true;
+        isFullyLoaded = false;
+      }
 
       added += fresh.length;
       addedLow += fresh.filter(({ rating }) => rating <= LOW_RATING_MAX).length;

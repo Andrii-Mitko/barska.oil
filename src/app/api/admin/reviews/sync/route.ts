@@ -19,6 +19,9 @@ export async function POST() {
     return NextResponse.json(result);
   } catch (error) {
     console.error("Prom reviews sync error:", error);
+    // Частину відгуків могли встигнути зберегти
+    refreshReviewPages();
+
     return NextResponse.json(
       { error: "Не вдалося оновити відгуки з Prom. Спробуйте пізніше." },
       { status: 502 },

@@ -14,8 +14,18 @@ function item({
   return `<li class="b-comments__item"><strong class="b-comments__author-name" title="${name}" data-qaid="author_name">${name}</strong><time class="b-comments__date" datetime="${datetime}" data-qaid="review_date">28.12.2026</time><span class="b-deal-confirm">Угода на маркетплейсі Prom.ua</span><div class="b-comments__rating b-rating"><div class="b-rating__bar-wrap"><span class="b-rating__bar" style="width:100%" title="${rating}"></span></div><span class="b-rating__state">Відмінно</span></div>${text && `<p class="b-comments__text" data-qaid="review_text">${text}</p>`}<div class="b-comments__answer" data-bazooka="CompanyReviewsProducts" data-reviews-products="[{&#34;id&#34;: 2688535394, &#34;name&#34;: &#34;\\u041e\\u043b\\u0456\\u044f 5 \\u043b&#34;, &#34;url&#34;: &#34;/ua/p2688535394.html&#34;}]"></div><div class="b-comments__answer"><ul class="b-comments-tags"><li class="b-comments-tags__item" data-tag-title="Швидко відправили"></li></ul></div>${extra}</li>`;
 }
 
+// Посилань на сторінки в HTML немає, їх малює скрипт Prom
+const PAGER = `<div class='b-pager '>
+  <div data-bazooka="Paginator"
+   data-pagination-pages-count="84"
+   data-pagination-current-page="1"
+   data-pagination-per-page="10"
+   data-pagination-url-pattern="/ua/testimonials/page_0"
+  ></div>
+</div>`;
+
 function page(...items: string[]): string {
-  return `<html><head><link rel="prev" href="https://shop.prom.ua/ua/testimonials/page_90"/></head><body><ul class="b-comments__list">${items.join("")}</ul><a href="/ua/testimonials/page_2">2</a><a href="/ua/testimonials/page_84">84</a></body></html>`;
+  return `<html><head><link rel="next" href="https://shop.prom.ua/ua/testimonials/page_2"/></head><body><ul class="b-comments__list">${items.join("")}</ul>${PAGER}</body></html>`;
 }
 
 describe("parsePromReviews", () => {
@@ -76,5 +86,17 @@ describe("parsePromReviews", () => {
 
     expect(() => parsePromReviews("<html><body></body></html>")).toThrow();
     expect(() => parsePromReviews(page(item({ rating: "5/5" })))).toThrow();
+  });
+
+  it("без кількості сторінок не вдає, що сторінка одна", () => {
+    expect(() => parsePromReviews(page(item()).replace(PAGER, ""))).toThrow(
+      "скільки сторінок",
+    );
+  });
+
+  it("єдину сторінку без перемикача читає спокійно", () => {
+    const html = `<ul>${item()}</ul>`;
+
+    expect(parsePromReviews(html).lastPage).toBe(1);
   });
 });
