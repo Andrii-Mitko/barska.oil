@@ -6,9 +6,12 @@ import BackButton from "@/components/ui/BackButton/BackButton";
 import BuyButton from "@/components/ui/BuyButton/BuyButton";
 import AddToCart from "@/components/product/AddToCart/AddToCart";
 import MobileCartBar from "@/components/product/MobileCartBar/MobileCartBar";
+import RatingBadge from "@/components/reviews/RatingBadge/RatingBadge";
+import ReviewsSection from "@/components/reviews/ReviewsSection/ReviewsSection";
 import ProductDetails from "@/components/product/ProductDetails/ProductDetails";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { Feed } from "@/models/Feed";
+import { getReviewStats } from "@/services/reviews";
 import type { CartProduct } from "@/types/cart";
 import type { IFeed } from "@/types/feed";
 import { SITE_NAME, SITE_URL } from "@/lib/seo/config";
@@ -149,6 +152,7 @@ export default async function FeedProductPage({ params }: FeedPageProps) {
     notFound();
   }
 
+  const { byProduct } = await getReviewStats();
   const feedJsonLd = getFeedJsonLd(feed);
   const cartProduct: CartProduct = {
     productSlug: feed.slug,
@@ -202,6 +206,8 @@ export default async function FeedProductPage({ params }: FeedPageProps) {
               ) : (
                 <span className={styles.outOfStock}>Немає в наявності</span>
               )}
+
+              <RatingBadge rating={byProduct[feed.slug]} href="#reviews" />
             </div>
 
             <AddToCart product={cartProduct} inStock={feed.inStock} />
@@ -229,6 +235,8 @@ export default async function FeedProductPage({ params }: FeedPageProps) {
         </div>
 
         <ProductDetails />
+
+        <ReviewsSection productSlug={feed.slug} />
       </div>
 
       <MobileCartBar product={cartProduct} inStock={feed.inStock} />

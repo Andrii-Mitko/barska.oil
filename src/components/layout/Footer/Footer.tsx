@@ -3,6 +3,7 @@ import Image from "next/image";
 import { SHOP_EMAIL, SHOP_PHONE } from "@/lib/shop/contacts";
 import { LEGAL_PAGES } from "@/lib/shop/legalPages";
 import { PICKUP_POINT } from "@/lib/shop/pickup";
+import { REVIEWS_PAGE } from "@/lib/shop/reviewsPage";
 import styles from "./Footer.module.css";
 
 export default function Footer() {
@@ -63,7 +64,7 @@ export default function Footer() {
         <div>
           <h4 className={styles.subtitle}>Покупцям</h4>
           <ul className={styles.list}>
-            {LEGAL_PAGES.map(({ href, label }) => (
+            {[REVIEWS_PAGE, ...LEGAL_PAGES].map(({ href, label }) => (
               <li key={href}>
                 <Link href={href}>{label}</Link>
               </li>

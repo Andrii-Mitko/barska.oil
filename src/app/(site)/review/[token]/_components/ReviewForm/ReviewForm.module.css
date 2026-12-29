@@ -1,0 +1,94 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+  max-width: 480px;
+}
+
+.rating {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.stars {
+  display: flex;
+  gap: 4px;
+}
+
+.star {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  color: var(--color-border);
+  font-size: 40px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.starActive {
+  color: var(--color-gold);
+}
+
+.starInput {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.star:has(.starInput:focus-visible) {
+  outline: 2px solid var(--color-green-dark);
+  outline-offset: 2px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.label {
+  padding: 0;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.input {
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+  font-family: var(--font-body), sans-serif;
+  font-size: 16px;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--color-green);
+}
+
+.textarea {
+  resize: vertical;
+  line-height: 1.4;
+}
+
+.error {
+  font-size: 14px;
+  color: #a33229;
+}
+
+.submit {
+  padding: 14px 24px;
+  border: none;
+  background-color: var(--color-green);
+  color: var(--color-white);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.submit:disabled {
+  opacity: 0.6;
+}

@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
-        disallow: ["/admin", "/api", "/cart", "/account"],
+        disallow: ["/admin", "/api", "/cart", "/account", "/review/"],
       },
       {
         userAgent: "SentryUptimeBot",

@@ -6,6 +6,7 @@ import type { IProduct } from "@/types/product";
 import type { IFeed } from "@/types/feed";
 import { SITE_URL } from "@/lib/seo/config";
 import { LEGAL_PAGES } from "@/lib/shop/legalPages";
+import { REVIEWS_PAGE } from "@/lib/shop/reviewsPage";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connectToDatabase();
@@ -63,6 +64,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.4,
     },
     ...feedUrls,
+    {
+      url: `${SITE_URL}${REVIEWS_PAGE.href}`,
+      changeFrequency: "weekly",
+      priority: 0.5,
+    },
     ...LEGAL_PAGES.map(({ href }) => ({
       url: `${SITE_URL}${href}`,
       changeFrequency: "yearly" as const,

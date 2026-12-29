@@ -1,0 +1,47 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.author {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--color-green-dark);
+  overflow-wrap: anywhere;
+}
+
+.text {
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--color-text);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.textShort {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+}
+
+.footer {
+  margin-top: auto;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-muted);
+}

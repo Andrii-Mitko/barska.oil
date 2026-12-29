@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import HeroSection from "@/components/sections/HeroSection/HeroSection";
 import AboutSection from "@/components/sections/AboutSection/AboutSection";
 import ProductsSection from "@/components/sections/ProductsSection/ProductsSection";
+import ReviewsSection from "@/components/reviews/ReviewsSection/ReviewsSection";
 import TrustBar from "@/components/sections/TrustBar/TrustBar";
 import ProductShowcase from "@/components/sections/ProductShowcase/ProductShowcase";
 import FarmSupply from "@/components/sections/FarmSupply/FarmSupply";
@@ -26,6 +27,9 @@ export default function Home() {
       {isNewYear && <NewYearGreeting />}
       <TrustBar />
       <ProductShowcase />
+      <div className="container">
+        <ReviewsSection />
+      </div>
       <AboutSection />
       <FarmSupply />
       <ProductsSection />

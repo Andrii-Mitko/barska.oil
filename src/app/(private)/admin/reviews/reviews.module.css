@@ -1,0 +1,78 @@
+.title {
+  margin-bottom: 16px;
+  font-size: 28px;
+  color: var(--color-green-dark);
+}
+
+.tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+}
+
+.tab {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+  font-size: 14px;
+  color: var(--color-text);
+  white-space: nowrap;
+}
+
+.tabActive {
+  border-color: var(--color-green-dark);
+  background-color: var(--color-green-dark);
+  color: var(--color-white);
+  font-weight: 600;
+}
+
+.count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background-color: rgb(0 0 0 / 8%);
+  font-size: 12px;
+  text-align: center;
+}
+
+.tabActive .count {
+  background-color: rgb(255 255 255 / 20%);
+}
+
+.hint {
+  max-width: 720px;
+  margin-bottom: 16px;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+.empty {
+  font-size: 16px;
+  color: var(--color-muted);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pagination {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+  font-size: 15px;
+  color: var(--color-muted);
+}
+
+.pagination a {
+  color: var(--color-green);
+  font-weight: 600;
+  text-decoration: underline;
+}

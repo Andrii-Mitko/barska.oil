@@ -75,6 +75,24 @@ describe("buildNotificationText", () => {
   });
 });
 
+describe("отримане замовлення", () => {
+  it("запрошує залишити відгук за особистим посиланням", () => {
+    vi.stubEnv("BETTER_AUTH_SECRET", "test-secret");
+
+    expect(buildNotificationText(npOrder, "delivered")).toMatch(
+      /Залиште відгук.*\/review\/6560f1c2a1b2c3d4e5f60789-[\w-]{22}$/,
+    );
+  });
+
+  it("без секрету — просто подяка, як раніше", () => {
+    vi.stubEnv("BETTER_AUTH_SECRET", "");
+
+    expect(buildNotificationText(npOrder, "delivered")).toBe(
+      "🎉 Замовлення №1001 отримано. Дякуємо, що обрали «Барська Олія»! Будемо раді бачити вас знову.",
+    );
+  });
+});
+
 describe("welcomeText", () => {
   it("обіцяє ТТН лише для Нової Пошти", () => {
     expect(welcomeText(npOrder)).toContain("ТТН");

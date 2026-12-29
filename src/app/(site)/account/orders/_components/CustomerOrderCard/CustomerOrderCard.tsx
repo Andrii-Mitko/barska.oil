@@ -1,4 +1,6 @@
+import Link from "next/link";
 import OrderTrackingInfo from "@/components/orders/OrderTrackingInfo/OrderTrackingInfo";
+import RatingStars from "@/components/reviews/RatingStars/RatingStars";
 import { formatKyivDateTime } from "@/lib/date/formatKyivDateTime";
 import { getCustomerOrderStatusLabel } from "@/lib/orders/orderStatus";
 import { getTrackingUrl } from "@/lib/orders/trackingUrl";
@@ -81,6 +83,16 @@ export default function CustomerOrderCard({ order }: CustomerOrderCardProps) {
 
       <footer className={styles.footer}>
         <RepeatOrderButton orderId={order.id} />
+        {order.reviewPath && (
+          <Link href={order.reviewPath} className={styles.reviewLink}>
+            Залишити відгук
+          </Link>
+        )}
+        {order.reviewRating && (
+          <p className={styles.review}>
+            Ваша оцінка: <RatingStars rating={order.reviewRating} />
+          </p>
+        )}
       </footer>
     </article>
   );

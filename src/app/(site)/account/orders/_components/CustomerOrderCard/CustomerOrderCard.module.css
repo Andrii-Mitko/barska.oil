@@ -116,6 +116,20 @@
 
 .footer {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.reviewLink {
+  border-bottom: 1px solid currentColor;
+  color: var(--color-green);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.review {
+  font-size: 15px;
 }
 
 @media (min-width: 768px) {

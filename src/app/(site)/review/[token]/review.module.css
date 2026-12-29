@@ -1,0 +1,26 @@
+.page {
+  padding-top: 48px;
+  padding-bottom: 80px;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.title {
+  color: var(--color-green-dark);
+  font-size: clamp(30px, 6vw, 44px);
+}
+
+.items {
+  color: var(--color-muted);
+}
+
+.link {
+  border-bottom: 1px solid currentColor;
+  color: var(--color-green);
+  font-weight: 600;
+}

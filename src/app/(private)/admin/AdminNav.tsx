@@ -39,6 +39,15 @@ export default function AdminNav() {
         </Link>
 
         <Link
+          href="/admin/reviews"
+          className={`${styles.navLink} ${
+            pathname.startsWith("/admin/reviews") ? styles.navLinkActive : ""
+          }`}
+        >
+          Відгуки
+        </Link>
+
+        <Link
           href="/admin/analytics"
           className={`${styles.navLink} ${
             pathname.startsWith("/admin/analytics") ? styles.navLinkActive : ""

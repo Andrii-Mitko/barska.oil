@@ -7,6 +7,7 @@ import { Category } from "@/models/Category";
 import { Product } from "@/models/Product";
 import type { ICategory } from "@/types/category";
 import type { IProduct } from "@/types/product";
+import { getReviewStats } from "@/services/reviews";
 import ProductCard from "@/components/product/ProductCard/ProductCard";
 import CatalogControls from "@/components/product/CatalogControls/CatalogControls";
 import styles from "./catalog.module.css";
@@ -108,9 +109,12 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
 
   const sortOption = SORT_MAP[sort ?? "new"] ?? SORT_MAP.new;
 
-  const products = (await Product.find(filter)
-    .sort(sortOption)
-    .lean()) as unknown as IProduct[];
+  const [products, { byProduct }] = await Promise.all([
+    Product.find(filter).sort(sortOption).lean() as unknown as Promise<
+      IProduct[]
+    >,
+    getReviewStats(),
+  ]);
 
   const buildCategoryHref = (slug?: string): string => {
     const params = new URLSearchParams();
@@ -223,7 +227,11 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
           {products.length > 0 ? (
             <div className={styles.products}>
               {products.map((product) => (
-                <ProductCard key={product._id} product={product} />
+                <ProductCard
+                  key={product._id}
+                  product={product}
+                  rating={byProduct[product.slug]}
+                />
               ))}
             </div>
           ) : (

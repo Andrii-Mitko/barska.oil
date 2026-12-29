@@ -6,10 +6,13 @@ import BackButton from "@/components/ui/BackButton/BackButton";
 import BuyButton from "@/components/ui/BuyButton/BuyButton";
 import AddToCart from "@/components/product/AddToCart/AddToCart";
 import MobileCartBar from "@/components/product/MobileCartBar/MobileCartBar";
+import RatingBadge from "@/components/reviews/RatingBadge/RatingBadge";
+import ReviewsSection from "@/components/reviews/ReviewsSection/ReviewsSection";
 import ProductDetails from "@/components/product/ProductDetails/ProductDetails";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { getOilCharacteristics } from "@/lib/product/oilCharacteristics";
 import { Product } from "@/models/Product";
+import { getReviewStats } from "@/services/reviews";
 import type { CartProduct } from "@/types/cart";
 import type { ICategory } from "@/types/category";
 import type { IProduct } from "@/types/product";
@@ -155,6 +158,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     notFound();
   }
 
+  const { byProduct } = await getReviewStats();
   const productJsonLd = getProductJsonLd(product);
   const cartProduct: CartProduct = {
     productSlug: product.slug,
@@ -207,6 +211,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
               ) : (
                 <span className={styles.outOfStock}>Немає в наявності</span>
               )}
+
+              <RatingBadge rating={byProduct[product.slug]} href="#reviews" />
             </div>
 
             <AddToCart product={cartProduct} inStock={product.inStock} />
@@ -227,6 +233,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
             product.volumeMl,
           )}
         />
+
+        <ReviewsSection productSlug={product.slug} />
       </div>
 
       <MobileCartBar product={cartProduct} inStock={product.inStock} />

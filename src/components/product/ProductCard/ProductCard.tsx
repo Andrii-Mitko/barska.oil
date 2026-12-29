@@ -1,13 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import RatingBadge from "@/components/reviews/RatingBadge/RatingBadge";
 import type { IProduct } from "@/types/product";
+import type { RatingSummary } from "@/types/review";
 import { isNewYearSeason } from "@/lib/season";
 
 import styles from "./ProductCard.module.css";
 
 interface ProductCardProps {
   product: IProduct;
+  rating?: RatingSummary;
 }
 
 function formatVolume(volumeMl: number): string {
@@ -15,7 +18,7 @@ function formatVolume(volumeMl: number): string {
   return `${liters % 1 === 0 ? liters : liters.toFixed(1)} Л`;
 }
 
-export default function ProductCard({ product }: ProductCardProps) {
+export default function ProductCard({ product, rating }: ProductCardProps) {
   return (
     <Link href={`/product/${product.slug}`} className={styles.card}>
       <div className={styles.imageWrapper}>
@@ -49,6 +52,8 @@ export default function ProductCard({ product }: ProductCardProps) {
 
       <div className={styles.info}>
         <h3 className={styles.name}>{product.name}</h3>
+
+        <RatingBadge rating={rating} />
 
         <div className={styles.footer}>
           <span className={styles.price}>{product.price} ₴</span>

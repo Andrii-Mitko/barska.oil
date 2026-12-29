@@ -7,6 +7,7 @@ import type { CartProduct } from "@/types/cart";
 import type { IMakukha } from "@/types/makukha";
 import AddToCart from "@/components/product/AddToCart/AddToCart";
 import MobileCartBar from "@/components/product/MobileCartBar/MobileCartBar";
+import ReviewsSection from "@/components/reviews/ReviewsSection/ReviewsSection";
 import ProductDetails from "@/components/product/ProductDetails/ProductDetails";
 
 import styles from "./makukha.module.css";
@@ -81,6 +82,8 @@ export default async function MakukhaPage() {
         </div>
 
         <ProductDetails />
+
+        <ReviewsSection productSlug={cartProduct.productSlug} />
       </div>
 
       <MobileCartBar product={cartProduct} inStock={makukha.inStock} />

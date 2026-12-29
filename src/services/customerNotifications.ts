@@ -2,6 +2,7 @@ import { Order } from "@/models/Order";
 import { callTelegram } from "@/lib/telegram/customerBot";
 import { sendEmail, isEmailConfigured } from "@/lib/email/sendEmail";
 import { buildEmail } from "@/lib/email/emailLayout";
+import { getReviewUrl } from "@/lib/reviews/reviewToken";
 import { SITE_NAME, SITE_URL } from "@/lib/seo/config";
 import { SHOP_PHONE_DISPLAY } from "@/lib/shop/contacts";
 import { formatPayment, getNextStepText } from "@/lib/shop/payment";
@@ -50,6 +51,15 @@ function trackingLine(ttn: string): string {
   return `ТТН: ${ttn}\nВідстежити: https://novaposhta.ua/tracking/${ttn}`;
 }
 
+function deliveredText(order: NotifiableOrder, number: string): string {
+  const thanks = `🎉 Замовлення ${number} отримано. Дякуємо, що обрали «${SITE_NAME}»! Будемо раді бачити вас знову.`;
+  const reviewUrl = getReviewUrl(String(order._id));
+
+  return reviewUrl
+    ? `${thanks}\n\nЯк вам покупка? Залиште відгук, це займе хвилину: ${reviewUrl}`
+    : thanks;
+}
+
 function receivedText(order: NotifiableOrder, number: string): string {
   const payment = formatPayment(order);
 
@@ -90,7 +100,7 @@ export function buildNotificationText(
     case "arrived":
       return `📍 Замовлення ${number} прибуло у відділення:\n${place}\nЗаберіть, будь ласка, найближчими днями.`;
     case "delivered":
-      return `🎉 Замовлення ${number} отримано. Дякуємо, що обрали «${SITE_NAME}»! Будемо раді бачити вас знову.`;
+      return deliveredText(order, number);
     case "cancelled":
       return `Замовлення ${number} скасовано. Якщо це помилка, зателефонуйте нам: ${SHOP_PHONE_DISPLAY}.`;
   }
