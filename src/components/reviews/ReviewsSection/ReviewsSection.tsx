@@ -33,7 +33,7 @@ export default async function ReviewsSection({
     >
       <header className={styles.header}>
         <h2 id="reviews-title" className={styles.title}>
-          Вибрані відгуки
+          Відгуки покупців
         </h2>
         <RatingBadge rating={rating} />
       </header>
