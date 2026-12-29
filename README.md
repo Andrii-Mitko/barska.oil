@@ -47,7 +47,7 @@
 
 - Адреса продавця — `src/lib/shop/seller.ts`, телефон і пошта — `src/lib/shop/contacts.ts`
 - Умови оплати й доставки, спільні для кошика, товарів і оферти — `src/lib/shop/terms.ts`
-- Способи оплати та коли просимо передоплату за післяплатою (`COD_PREPAYMENT`: від якої суми, ваги і скільки) — `src/lib/shop/payment.ts`
+- Способи оплати та коли просимо передоплату за післяплатою (`COD_PREPAYMENT`: від якої суми, ваги і скільки), комісія Нової Пошти (`COD_FEE`) — `src/lib/shop/payment.ts`
 - Адреса й години самовивозу — `src/lib/shop/pickup.ts`
 - Тексти сторінок — `src/app/(site)/(legal)/`. Після зміни текстів онови дату `LEGAL_UPDATED_AT` у `src/lib/shop/legalPages.ts`
 - Характеристики олії з етикетки (склад, термін придатності, маса нетто) — `src/lib/product/oilCharacteristics.ts`

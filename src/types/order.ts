@@ -30,6 +30,7 @@ export type PaymentMethod =
   | "cash_on_delivery"
   | "bank_transfer"
   | "cash_on_pickup"
+  | "card_on_pickup"
   | "transfer_on_pickup";
 
 export interface OrderDelivery {

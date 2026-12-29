@@ -31,6 +31,7 @@ import {
 import { SHOP_PHONE, SHOP_PHONE_DISPLAY } from "@/lib/shop/contacts";
 import { OFFER_PAGE, PRIVACY_PAGE } from "@/lib/shop/legalPages";
 import {
+  COD_FEE,
   PAYMENT_METHODS_BY_DELIVERY,
   getPrepaymentFrom,
   isPaymentAllowed,
@@ -68,7 +69,7 @@ const DELIVERY_OPTIONS: RadioCardOption<DeliveryMethod>[] = [
   {
     value: "nova_poshta",
     label: "Нова Пошта",
-    hint: "За тарифами Нової Пошти, оплачує отримувач",
+    hint: "Послуги доставки оплачує замовник за тарифами Нової Пошти",
   },
   { value: "pickup", label: "Самовивіз", hint: "Безкоштовно, м. Бар" },
 ];
@@ -86,8 +87,8 @@ function getPaymentOptions(
     cash_on_delivery: {
       label: "Післяплата",
       hint: prepaymentFrom
-        ? `Для цього замовлення потрібна передоплата від ${prepaymentFrom} ₴, решту сплатите на Новій Пошті. Вона також бере комісію за переказ`
-        : "Сплатите, коли отримаєте посилку. Нова Пошта бере комісію за переказ",
+        ? `Для цього замовлення потрібна передоплата від ${prepaymentFrom} ₴, решту сплатите карткою або готівкою на Новій Пошті. Комісія за переказ: ${COD_FEE}`
+        : `Сплатите карткою або готівкою, коли отримаєте посилку. Комісія Нової Пошти за переказ: ${COD_FEE}`,
     },
     bank_transfer: {
       label:
@@ -97,6 +98,7 @@ function getPaymentOptions(
       hint: REQUISITES_HINT,
     },
     cash_on_pickup: { label: "Готівкою на місці" },
+    card_on_pickup: { label: "Карткою на місці", hint: "Є термінал" },
     transfer_on_pickup: { label: "Переказ на рахунок на місці" },
   };
 
@@ -702,11 +704,13 @@ export default function CartPage() {
 
           {!isPickup && (
             <p className={styles.terms}>
-              Відправляємо{" "}
-              {paymentMethod === "cash_on_delivery" && !codPrepaymentFrom
-                ? DISPATCH_AFTER_CONFIRMATION
-                : DISPATCH_AFTER_PAYMENT}
-              .
+              Відправимо{" "}
+              <strong>
+                {paymentMethod === "cash_on_delivery" && !codPrepaymentFrom
+                  ? DISPATCH_AFTER_CONFIRMATION
+                  : DISPATCH_AFTER_PAYMENT}
+              </strong>
+              , а якщо встигнемо, то вже того ж дня.
             </p>
           )}
 

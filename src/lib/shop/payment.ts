@@ -10,6 +10,10 @@ export const COD_PREPAYMENT = {
   amountFrom: 200,
 };
 
+// Комісія Нової Пошти за переказ грошей, її платить покупець.
+// \u00a0 — нерозривний пробіл, щоб «20 ₴ + 2%» не рвалося між рядками
+export const COD_FEE = "20\u00a0₴\u00a0+\u00a02% від суми";
+
 export const DELIVERY_METHODS = [
   "nova_poshta",
   "pickup",
@@ -19,6 +23,7 @@ export const PAYMENT_METHODS = [
   "cash_on_delivery",
   "bank_transfer",
   "cash_on_pickup",
+  "card_on_pickup",
   "transfer_on_pickup",
 ] as const satisfies readonly PaymentMethod[];
 
@@ -27,13 +32,19 @@ export const PAYMENT_METHODS_BY_DELIVERY: Record<
   readonly PaymentMethod[]
 > = {
   nova_poshta: ["cash_on_delivery", "bank_transfer"],
-  pickup: ["cash_on_pickup", "transfer_on_pickup", "bank_transfer"],
+  pickup: [
+    "cash_on_pickup",
+    "card_on_pickup",
+    "transfer_on_pickup",
+    "bank_transfer",
+  ],
 };
 
 const PAYMENT_LABELS: Record<PaymentMethod, string> = {
   cash_on_delivery: "Післяплата",
   bank_transfer: "Передоплата на рахунок",
   cash_on_pickup: "Готівкою на місці",
+  card_on_pickup: "Карткою на місці",
   transfer_on_pickup: "Переказ на рахунок на місці",
 };
 

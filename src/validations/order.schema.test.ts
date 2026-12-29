@@ -118,6 +118,7 @@ describe("orderSchema", () => {
   it.each([
     ["pickup", "cash_on_delivery"],
     ["nova_poshta", "cash_on_pickup"],
+    ["nova_poshta", "card_on_pickup"],
     ["nova_poshta", "transfer_on_pickup"],
     ["nova_poshta", "bitcoin"],
     ["drone", "bank_transfer"],

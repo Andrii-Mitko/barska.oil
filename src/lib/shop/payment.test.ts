@@ -14,8 +14,10 @@ describe("isPaymentAllowed", () => {
 
   it("оплата на місці — лише для самовивозу", () => {
     expect(isPaymentAllowed("pickup", "cash_on_pickup")).toBe(true);
+    expect(isPaymentAllowed("pickup", "card_on_pickup")).toBe(true);
     expect(isPaymentAllowed("pickup", "transfer_on_pickup")).toBe(true);
     expect(isPaymentAllowed("nova_poshta", "cash_on_pickup")).toBe(false);
+    expect(isPaymentAllowed("nova_poshta", "card_on_pickup")).toBe(false);
     expect(isPaymentAllowed("nova_poshta", "transfer_on_pickup")).toBe(false);
   });
 
