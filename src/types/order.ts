@@ -24,6 +24,14 @@ export interface OrderItem {
   weightKg?: number;
 }
 
+export type DeliveryMethod = "nova_poshta" | "pickup";
+
+export type PaymentMethod =
+  | "cash_on_delivery"
+  | "bank_transfer"
+  | "cash_on_pickup"
+  | "transfer_on_pickup";
+
 export interface OrderDelivery {
   provider: "nova_poshta";
   cityRef: string;
@@ -71,6 +79,11 @@ export interface IOrder {
   orderNumber?: number;
   customerName: string;
   phone: string;
+  // У замовлень до появи вибору цих полів немає: Нова Пошта і передоплата
+  deliveryMethod?: DeliveryMethod;
+  paymentMethod?: PaymentMethod;
+  // Передоплата за післяплатою, «від» у гривнях. Немає — без передоплати
+  prepaymentFrom?: number;
   delivery?: OrderDelivery;
   deliveryAddress: string;
   items: OrderItem[];

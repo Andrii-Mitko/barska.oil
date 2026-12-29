@@ -1,3 +1,4 @@
+import { estimateCartWeightKg } from "@/lib/cart/cartWeight";
 import { Product } from "@/models/Product";
 import { Feed } from "@/models/Feed";
 import { Makukha } from "@/models/Makukha";
@@ -29,6 +30,7 @@ export class OrderPricingError extends Error {
 interface PricedOrder {
   items: OrderItem[];
   totalSum: number;
+  weightKg: number;
 }
 
 // Якщо один товар прийшов кількома рядками — складаємо кількість
@@ -57,9 +59,9 @@ export async function priceOrderItems(
 
   const [products, feeds, makukha] = await Promise.all([
     Product.find({ slug: { $in: slugs } })
-      .select("slug name price inStock")
+      .select("slug name price inStock volumeMl")
       .lean() as unknown as Promise<
-      Pick<IProduct, "slug" | "name" | "price" | "inStock">[]
+      Pick<IProduct, "slug" | "name" | "price" | "inStock" | "volumeMl">[]
     >,
     Feed.find({ slug: { $in: slugs } })
       .select("slug name price inStock weightKg")
@@ -155,5 +157,12 @@ export async function priceOrderItems(
   // Прибираємо хвости на кшталт 0.30000000000000004
   const totalSum = Math.round(rawTotal * 100) / 100;
 
-  return { items, totalSum };
+  const weightKg = estimateCartWeightKg(
+    items.map((item) => ({
+      ...item,
+      volumeMl: productsBySlug.get(item.productSlug)?.volumeMl,
+    })),
+  );
+
+  return { items, totalSum, weightKg };
 }

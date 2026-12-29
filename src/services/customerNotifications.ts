@@ -4,6 +4,8 @@ import { sendEmail, isEmailConfigured } from "@/lib/email/sendEmail";
 import { buildEmail } from "@/lib/email/emailLayout";
 import { SITE_NAME, SITE_URL } from "@/lib/seo/config";
 import { SHOP_PHONE_DISPLAY } from "@/lib/shop/contacts";
+import { formatPayment, getNextStepText } from "@/lib/shop/payment";
+import { PICKUP_POINT } from "@/lib/shop/pickup";
 import type {
   CustomerNotificationType,
   IOrder,
@@ -16,14 +18,17 @@ export type NotifiableOrder = Pick<
   | "orderNumber"
   | "totalSum"
   | "ttn"
+  | "deliveryMethod"
   | "delivery"
   | "deliveryAddress"
+  | "paymentMethod"
+  | "prepaymentFrom"
   | "telegramChatId"
   | "customerEmail"
 >;
 
 export const NOTIFIABLE_FIELDS =
-  "orderNumber totalSum ttn delivery deliveryAddress telegramChatId customerEmail";
+  "orderNumber totalSum ttn deliveryMethod delivery deliveryAddress paymentMethod prepaymentFrom telegramChatId customerEmail";
 
 // Ці повідомлення надсилаємо один раз. ТТН — щоразу, коли її змінили.
 const ONCE_ONLY: CustomerNotificationType[] = [
@@ -45,19 +50,38 @@ function trackingLine(ttn: string): string {
   return `ТТН: ${ttn}\nВідстежити: https://novaposhta.ua/tracking/${ttn}`;
 }
 
+function receivedText(order: NotifiableOrder, number: string): string {
+  const payment = formatPayment(order);
+
+  return [
+    `🛒 Замовлення ${number} прийнято.`,
+    `Сума: ${order.totalSum} ₴.`,
+    order.deliveryMethod === "pickup"
+      ? order.deliveryAddress
+      : `Доставка: ${order.deliveryAddress}`,
+    ...(payment ? [`Оплата: ${payment}`] : []),
+    getNextStepText(order),
+  ].join("\n");
+}
+
 export function buildNotificationText(
   order: NotifiableOrder,
   type: CustomerNotificationType,
 ): string {
   const number = order.orderNumber ? `№${order.orderNumber}` : "";
   const place = order.delivery?.warehouseName ?? order.deliveryAddress;
+  const isPickup = order.deliveryMethod === "pickup";
 
   switch (type) {
     case "received":
-      return `🛒 Замовлення ${number} прийнято.\nСума: ${order.totalSum} ₴.\nДоставка: ${order.deliveryAddress}\nМи зателефонуємо, щоб підтвердити замовлення, і повідомимо реквізити для оплати.`;
+      return receivedText(order, number);
     case "confirmed":
-      return `✅ Замовлення ${number} підтверджено.\nСума: ${order.totalSum} ₴. Готуємо до відправлення.`;
+      return `✅ Замовлення ${number} підтверджено.\nСума: ${order.totalSum} ₴. Готуємо до ${isPickup ? "видачі" : "відправлення"}.`;
     case "shipped":
+      if (isPickup) {
+        return `📦 Замовлення ${number} готове, можна забирати.\n${PICKUP_POINT.address}\n${PICKUP_POINT.hours}`;
+      }
+
       return order.ttn
         ? `📦 Замовлення ${number} відправлено Новою Поштою.\n${trackingLine(order.ttn)}`
         : `📦 Замовлення ${number} відправлено Новою Поштою. Номер ТТН надішлемо окремо.`;
@@ -81,6 +105,15 @@ const EMAIL_SUBJECTS: Record<CustomerNotificationType, string> = {
   delivered: "отримано",
   cancelled: "скасовано",
 };
+
+function getEmailSubject(
+  order: NotifiableOrder,
+  type: CustomerNotificationType,
+): string {
+  return type === "shipped" && order.deliveryMethod === "pickup"
+    ? "можна забирати"
+    : EMAIL_SUBJECTS[type];
+}
 
 // Записи без каналу — з часів, коли були лише повідомлення в Telegram
 function channelFilter(channel: NotificationChannel) {
@@ -171,7 +204,7 @@ async function notifyEmail(
   if (!(await reserve(order, type, "email", sentAt))) return;
 
   const number = order.orderNumber ? `№${order.orderNumber}` : "";
-  const subject = `Замовлення ${number} — ${EMAIL_SUBJECTS[type]}`;
+  const subject = `Замовлення ${number} — ${getEmailSubject(order, type)}`;
   const { html, text } = buildEmail(subject, [
     buildNotificationText(order, type),
     `Усі ваші замовлення: ${SITE_URL}/account/orders`,
@@ -212,8 +245,13 @@ export async function notifyCustomer(
 }
 
 export function welcomeText(order: NotifiableOrder): string {
+  const steps =
+    order.deliveryMethod === "pickup"
+      ? "підтвердження і коли його можна забрати"
+      : "підтвердження, відправлення з номером ТТН і прибуття у відділення";
+
   const lines = [
-    `Готово! Тепер тут будуть сповіщення про замовлення №${order.orderNumber} у «${SITE_NAME}»: підтвердження, відправлення з номером ТТН і прибуття у відділення.`,
+    `Готово! Тепер тут будуть сповіщення про замовлення №${order.orderNumber} у «${SITE_NAME}»: ${steps}.`,
   ];
 
   if (order.ttn) {

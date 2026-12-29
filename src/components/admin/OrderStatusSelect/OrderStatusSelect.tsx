@@ -4,20 +4,22 @@ import type { ChangeEvent } from "react";
 import { useOrderUpdate } from "@/hooks/useOrderUpdate";
 import {
   ORDER_STATUSES,
-  ORDER_STATUS_LABELS,
+  getOrderStatusLabel,
   isOrderStatus,
 } from "@/lib/orders/orderStatus";
-import type { OrderStatus } from "@/types/order";
+import type { DeliveryMethod, OrderStatus } from "@/types/order";
 import styles from "./OrderStatusSelect.module.css";
 
 interface OrderStatusSelectProps {
   orderId: string;
   currentStatus: OrderStatus;
+  deliveryMethod?: DeliveryMethod;
 }
 
 export default function OrderStatusSelect({
   orderId,
   currentStatus,
+  deliveryMethod,
 }: OrderStatusSelectProps) {
   const { update, isSaving, error } = useOrderUpdate(orderId);
 
@@ -37,7 +39,7 @@ export default function OrderStatusSelect({
       >
         {ORDER_STATUSES.map((status) => (
           <option key={status} value={status}>
-            {ORDER_STATUS_LABELS[status]}
+            {getOrderStatusLabel(status, deliveryMethod)}
           </option>
         ))}
       </select>

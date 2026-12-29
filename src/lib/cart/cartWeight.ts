@@ -9,9 +9,14 @@ const KG_PER_LITRE_WITH_BOTTLE = 1;
 const SMALL_POINT_MAX_WEIGHT_KG = 9;
 const SMALL_POINT_NP_LIMIT_KG = 10;
 
-// Оцінка ваги для обмеження поштоматів і малих пунктів.
+type WeighedItem = Pick<
+  CartItem,
+  "quantity" | "unit" | "weightKg" | "volumeMl"
+>;
+
+// Оцінка ваги для обмеження поштоматів, малих пунктів і передоплати.
 // Товари без відомої ваги (старі кошики) не враховуються.
-export function estimateCartWeightKg(items: CartItem[]): number {
+export function estimateCartWeightKg(items: WeighedItem[]): number {
   return items.reduce((sum, item) => {
     if (item.unit === "кг") {
       return sum + item.quantity;

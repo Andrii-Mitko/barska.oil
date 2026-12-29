@@ -41,6 +41,28 @@ describe("sendOrderNotification", () => {
     expect(text).not.toContain("запізненням");
   });
 
+  it("показує спосіб оплати й передоплату", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await sendOrderNotification({
+      ...input,
+      paymentMethod: "cash_on_delivery",
+      prepaymentFrom: 200,
+    });
+
+    expect(sentText(fetchMock)).toContain("💳 Післяплата, передоплата від 200 ₴");
+  });
+
+  it("старе замовлення без способу оплати — без рядка про оплату", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await sendOrderNotification(input);
+
+    expect(sentText(fetchMock)).not.toContain("💳");
+  });
+
   it("обмежує запит до Telegram за часом", async () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response("{}", { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);

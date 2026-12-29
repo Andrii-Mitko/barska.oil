@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { SHOP_PHONE, SHOP_PHONE_DISPLAY } from "@/lib/shop/contacts";
 import { DELIVERY_PAGE, OFFER_PAGE } from "@/lib/shop/legalPages";
+import { COD_PREPAYMENT } from "@/lib/shop/payment";
+import { PICKUP_POINT } from "@/lib/shop/pickup";
 import { DISPATCH_TERM } from "@/lib/shop/terms";
 import { getLegalMetadata } from "@/lib/seo/legalMetadata";
 import SellerDetails from "../_components/SellerDetails/SellerDetails";
 
 export const metadata = getLegalMetadata(
   DELIVERY_PAGE,
-  "Доставка Новою Поштою по Україні, передоплата, обмін і повернення товарів «Барська Олія».",
+  "Доставка Новою Поштою або самовивіз, післяплата й оплата на рахунок, обмін і повернення товарів «Барська Олія».",
 );
 
 export default function DeliveryPage() {
@@ -34,11 +36,35 @@ export default function DeliveryPage() {
         </li>
       </ul>
 
+      <h2>Самовивіз</h2>
+      <p>
+        Замовлення можна забрати безкоштовно: {PICKUP_POINT.address},{" "}
+        {PICKUP_POINT.hours}. Приїжджайте після нашого дзвінка: скажемо, коли
+        воно готове.
+      </p>
+
       <h2>Оплата</h2>
+      <p>
+        Спосіб оплати ви обираєте в кошику. Після замовлення зателефонуємо,
+        підтвердимо наявність і суму, а якщо платите на рахунок, повідомимо
+        реквізити.
+      </p>
       <ul>
         <li>
-          Працюємо за передоплатою на рахунок. Після замовлення зателефонуємо,
-          підтвердимо наявність і суму та повідомимо реквізити.
+          Післяплата: сплачуєте, коли отримуєте посилку. Комісію за переказ
+          грошей бере Нова Пошта за своїми тарифами.
+        </li>
+        <li>
+          Для замовлень із післяплатою від {COD_PREPAYMENT.minSum} ₴ або від{" "}
+          {COD_PREPAYMENT.minWeightKg} кг просимо передоплату від{" "}
+          {COD_PREPAYMENT.amountFrom} ₴. Вона входить у суму замовлення. Якщо
+          посилку не забрали, з передоплати покриваємо доставку в обидва боки, а
+          решту повертаємо.
+        </li>
+        <li>На рахунок: переказ до відправлення замовлення.</li>
+        <li>
+          Якщо забираєте самі: готівкою на місці, переказом на рахунок на місці
+          або заздалегідь.
         </li>
         <li>
           Ціни вказані в гривнях з урахуванням податків. Доставка в ціну товару

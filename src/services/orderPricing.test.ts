@@ -32,6 +32,7 @@ interface ProductRow {
   price: number;
   inStock: boolean;
   weightKg?: number;
+  volumeMl?: number;
 }
 
 interface MakukhaRow {
@@ -164,6 +165,22 @@ describe("priceOrderItems", () => {
 
     expect(result.items[0]).toMatchObject({ weightKg: 25, unit: "шт" });
     expect(result.totalSum).toBe(900);
+  });
+
+  it("рахує вагу замовлення за даними з бази", async () => {
+    setDatabase({
+      products: [{ ...oil5l, volumeMl: 5000 }],
+      feeds: [feed],
+      makukhaRow: makukha,
+    });
+
+    const result = await priceOrderItems([
+      { productSlug: "oliya-5l", quantity: 2 },
+      { productSlug: "kombikorm", quantity: 1 },
+      { productSlug: "makukha", quantity: 3 },
+    ]);
+
+    expect(result.weightKg).toBe(38);
   });
 
   it("прибирає хвости дробових чисел у сумі", async () => {

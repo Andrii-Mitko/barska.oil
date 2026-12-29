@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { checkoutSchema } from "@/validations/checkout.schema";
+import {
+  checkDeliveryAndPayment,
+  checkoutFieldsSchema,
+} from "@/validations/checkout.schema";
 
 // Захист від абсурдних замовлень (і випадкових, і навмисних)
 const MAX_QUANTITY = 1000;
@@ -14,12 +17,19 @@ const orderItemSchema = z.object({
 });
 
 // Ті самі поля, що й у формі кошика (ім'я, телефон, адреса, пастка) + товари
-export const orderSchema = checkoutSchema.extend({
-  items: z
-    .array(orderItemSchema)
-    .min(1, "Кошик порожній")
-    .max(MAX_ITEMS, "Забагато позицій у кошику"),
-});
+export const orderSchema = checkoutFieldsSchema
+  .extend({
+    // Кошик могли відкрити ще до появи вибору: тоді діють колишні умови
+    deliveryMethod:
+      checkoutFieldsSchema.shape.deliveryMethod.default("nova_poshta"),
+    paymentMethod:
+      checkoutFieldsSchema.shape.paymentMethod.default("bank_transfer"),
+    items: z
+      .array(orderItemSchema)
+      .min(1, "Кошик порожній")
+      .max(MAX_ITEMS, "Забагато позицій у кошику"),
+  })
+  .superRefine(checkDeliveryAndPayment);
 
 export type OrderInput = z.infer<typeof orderSchema>;
 export type OrderItemRequest = z.infer<typeof orderItemSchema>;

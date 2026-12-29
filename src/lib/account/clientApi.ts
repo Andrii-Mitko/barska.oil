@@ -45,7 +45,7 @@ export async function fetchCustomerProfile(
 export function rememberCheckoutDetails(details: {
   name: string;
   phone: string;
-  delivery: NpDeliverySelection;
+  delivery?: NpDeliverySelection;
 }): void {
   fetch("/api/account/profile/remember", {
     method: "POST",

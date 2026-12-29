@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  DELIVERY_METHODS,
+  PAYMENT_METHODS,
+  isPaymentAllowed,
+} from "@/lib/shop/payment";
 import { phoneSchema } from "@/validations/phone.schema";
 import {
   npRefSchema,
@@ -16,10 +21,15 @@ export const deliverySchema = z.object({
   warehouseKind: warehouseKindSchema,
 });
 
-export const checkoutSchema = z.object({
+const PAYMENT_REQUIRED = "Оберіть спосіб оплати";
+
+export const checkoutFieldsSchema = z.object({
   customerName: z.string().trim().min(2, "Введіть ім'я та прізвище"),
   phone: phoneSchema,
-  delivery: deliverySchema,
+  deliveryMethod: z.enum(DELIVERY_METHODS),
+  // Відділення Нової Пошти. Для самовивозу поля немає
+  delivery: deliverySchema.optional(),
+  paymentMethod: z.enum(PAYMENT_METHODS, PAYMENT_REQUIRED),
   customerComment: z
     .string()
     .trim()
@@ -28,6 +38,37 @@ export const checkoutSchema = z.object({
   // Поле-пастка для ботів: людина його не бачить і не заповнює
   website: z.string().optional(),
 });
+
+type CheckoutChoice = Pick<
+  z.infer<typeof checkoutFieldsSchema>,
+  "deliveryMethod" | "delivery" | "paymentMethod"
+>;
+
+/** Відділення потрібне лише для НП, а оплата має підходити до доставки */
+export function checkDeliveryAndPayment(
+  { deliveryMethod, delivery, paymentMethod }: CheckoutChoice,
+  context: z.RefinementCtx,
+): void {
+  if (deliveryMethod === "nova_poshta" && !delivery) {
+    context.addIssue({
+      code: "custom",
+      path: ["delivery"],
+      message: "Оберіть відділення або поштомат зі списку",
+    });
+  }
+
+  if (!isPaymentAllowed(deliveryMethod, paymentMethod)) {
+    context.addIssue({
+      code: "custom",
+      path: ["paymentMethod"],
+      message: PAYMENT_REQUIRED,
+    });
+  }
+}
+
+export const checkoutSchema = checkoutFieldsSchema.superRefine(
+  checkDeliveryAndPayment,
+);
 
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
 export type DeliveryInput = z.infer<typeof deliverySchema>;

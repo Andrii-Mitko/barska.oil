@@ -8,7 +8,8 @@ import { phoneSchema } from "@/validations/phone.schema";
 const rememberSchema = z.object({
   name: z.string().trim().min(2).max(100),
   phone: phoneSchema,
-  delivery: deliverySelectionSchema,
+  // Для самовивозу відділення немає, збережене раніше не чіпаємо
+  delivery: deliverySelectionSchema.optional(),
 });
 
 // Після замовлення з кабінету: дані підставляться наступного разу

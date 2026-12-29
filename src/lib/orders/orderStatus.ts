@@ -1,4 +1,4 @@
-import type { OrderStatus } from "@/types/order";
+import type { DeliveryMethod, OrderStatus } from "@/types/order";
 
 export const ORDER_STATUSES = [
   "new",
@@ -9,7 +9,7 @@ export const ORDER_STATUSES = [
   "returned",
 ] as const satisfies readonly OrderStatus[];
 
-export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   new: "Нове",
   confirmed: "Підтверджене",
   shipped: "Відправлене",
@@ -35,7 +35,7 @@ export function isOrderStatus(value: unknown): value is OrderStatus {
 }
 
 // Як статус бачить покупець у кабінеті
-export const CUSTOMER_ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+const CUSTOMER_ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   new: "Прийнято",
   confirmed: "Підтверджено",
   shipped: "Відправлено",
@@ -43,3 +43,22 @@ export const CUSTOMER_ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   cancelled: "Скасовано",
   returned: "Повернено",
 };
+
+// Самовивіз нікуди не відправляємо: той самий крок — «Готове до видачі»
+export function getOrderStatusLabel(
+  status: OrderStatus,
+  deliveryMethod?: DeliveryMethod,
+): string {
+  return status === "shipped" && deliveryMethod === "pickup"
+    ? "Готове до видачі"
+    : ORDER_STATUS_LABELS[status];
+}
+
+export function getCustomerOrderStatusLabel(
+  status: OrderStatus,
+  deliveryMethod?: DeliveryMethod,
+): string {
+  return status === "shipped" && deliveryMethod === "pickup"
+    ? "Можна забирати"
+    : CUSTOMER_ORDER_STATUS_LABELS[status];
+}

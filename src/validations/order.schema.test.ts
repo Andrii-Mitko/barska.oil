@@ -4,6 +4,8 @@ import { orderSchema } from "@/validations/order.schema";
 const validOrder = {
   customerName: "Іван Петренко",
   phone: "067 740 71 35",
+  deliveryMethod: "nova_poshta",
+  paymentMethod: "cash_on_delivery",
   delivery: {
     cityRef: "8d5a980d-391c-11dd-90d9-001a92567626",
     cityName: "Бар",
@@ -91,6 +93,55 @@ describe("orderSchema", () => {
     });
 
     expect(result.success).toBe(false);
+  });
+
+  it("вимагає відділення для Нової Пошти", () => {
+    const result = orderSchema.safeParse({
+      ...validOrder,
+      delivery: undefined,
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it("приймає самовивіз без відділення", () => {
+    const result = orderSchema.safeParse({
+      ...validOrder,
+      deliveryMethod: "pickup",
+      paymentMethod: "cash_on_pickup",
+      delivery: undefined,
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it.each([
+    ["pickup", "cash_on_delivery"],
+    ["nova_poshta", "cash_on_pickup"],
+    ["nova_poshta", "transfer_on_pickup"],
+    ["nova_poshta", "bitcoin"],
+    ["drone", "bank_transfer"],
+  ])("відхиляє доставку %s з оплатою %s", (deliveryMethod, paymentMethod) => {
+    const result = orderSchema.safeParse({
+      ...validOrder,
+      deliveryMethod,
+      paymentMethod,
+    });
+
+    expect(result.success).toBe(false);
+  });
+
+  it("замовлення зі старої сторінки кошика — Нова Пошта і передоплата", () => {
+    const result = orderSchema.safeParse({
+      ...validOrder,
+      deliveryMethod: undefined,
+      paymentMethod: undefined,
+    });
+
+    expect(result.data).toMatchObject({
+      deliveryMethod: "nova_poshta",
+      paymentMethod: "bank_transfer",
+    });
   });
 
   it("вимагає ім'я щонайменше з 2 літер", () => {

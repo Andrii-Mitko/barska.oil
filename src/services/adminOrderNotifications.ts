@@ -11,7 +11,7 @@ const RETRY_FOR_MS = 3 * 24 * 60 * 60 * 1000;
 const MAX_PER_RUN = 20;
 
 const NOTICE_FIELDS =
-  "orderNumber customerName phone deliveryAddress customerComment items totalSum";
+  "orderNumber customerName phone deliveryAddress paymentMethod prepaymentFrom customerComment items totalSum";
 
 type AdminOrderNotice = OrderNotificationInput & {
   _id: Types.ObjectId | string;

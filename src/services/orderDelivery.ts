@@ -1,5 +1,9 @@
 import { getWarehouseByRef } from "@/services/novaPoshta";
-import type { OrderDelivery } from "@/types/order";
+import {
+  PICKUP_ADDRESS,
+  formatDeliveryAddress,
+} from "@/lib/delivery/formatDeliveryAddress";
+import type { DeliveryMethod, OrderDelivery } from "@/types/order";
 import type { NpWarehouse } from "@/types/novaPoshta";
 import type { DeliveryInput } from "@/validations/checkout.schema";
 
@@ -45,4 +49,26 @@ export async function verifyDelivery(
     warehouseName: warehouse.name,
     warehouseKind: warehouse.kind,
   };
+}
+
+interface ResolvedDelivery {
+  // Для самовивозу відділення немає
+  delivery?: OrderDelivery;
+  deliveryAddress: string;
+}
+
+export async function resolveDelivery(
+  method: DeliveryMethod,
+  input: DeliveryInput | undefined,
+): Promise<ResolvedDelivery> {
+  if (method === "pickup") {
+    return { deliveryAddress: PICKUP_ADDRESS };
+  }
+
+  if (!input) {
+    throw new DeliveryValidationError("Оберіть відділення або поштомат.");
+  }
+
+  const delivery = await verifyDelivery(input);
+  return { delivery, deliveryAddress: formatDeliveryAddress(delivery) };
 }

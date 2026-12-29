@@ -1,7 +1,9 @@
 import OrderTrackingInfo from "@/components/orders/OrderTrackingInfo/OrderTrackingInfo";
 import { formatKyivDateTime } from "@/lib/date/formatKyivDateTime";
-import { CUSTOMER_ORDER_STATUS_LABELS } from "@/lib/orders/orderStatus";
+import { getCustomerOrderStatusLabel } from "@/lib/orders/orderStatus";
 import { getTrackingUrl } from "@/lib/orders/trackingUrl";
+import { formatPayment } from "@/lib/shop/payment";
+import { PICKUP_POINT } from "@/lib/shop/pickup";
 import type { CustomerOrderView } from "@/services/customerOrders";
 import RepeatOrderButton from "../RepeatOrderButton/RepeatOrderButton";
 import styles from "./CustomerOrderCard.module.css";
@@ -14,6 +16,7 @@ export default function CustomerOrderCard({ order }: CustomerOrderCardProps) {
   const title = order.orderNumber
     ? `Замовлення №${order.orderNumber}`
     : "Замовлення";
+  const payment = formatPayment(order);
 
   return (
     <article className={styles.card}>
@@ -25,7 +28,7 @@ export default function CustomerOrderCard({ order }: CustomerOrderCardProps) {
           </p>
         </div>
         <span className={`${styles.status} ${styles[order.status]}`}>
-          {CUSTOMER_ORDER_STATUS_LABELS[order.status]}
+          {getCustomerOrderStatusLabel(order.status, order.deliveryMethod)}
         </span>
       </header>
 
@@ -47,7 +50,11 @@ export default function CustomerOrderCard({ order }: CustomerOrderCardProps) {
 
       <p className={styles.total}>Разом: {order.totalSum} ₴</p>
 
-      <p className={styles.delivery}>{order.deliveryAddress}</p>
+      <div className={styles.delivery}>
+        <p>{order.deliveryAddress}</p>
+        {order.deliveryMethod === "pickup" && <p>{PICKUP_POINT.hours}</p>}
+        {payment && <p>Оплата: {payment}</p>}
+      </div>
 
       {order.ttn && (
         <div className={styles.parcel}>

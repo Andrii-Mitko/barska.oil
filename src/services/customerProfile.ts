@@ -46,7 +46,7 @@ export async function saveCustomerProfile(
  */
 export async function rememberCheckoutDetails(
   userId: string,
-  details: { name: string; phone: string; delivery: NpDeliverySelection },
+  details: { name: string; phone: string; delivery?: NpDeliverySelection },
 ): Promise<void> {
   await connectToDatabase();
 
@@ -58,7 +58,7 @@ export async function rememberCheckoutDetails(
     { userId },
     {
       $set: {
-        delivery: details.delivery,
+        ...(details.delivery ? { delivery: details.delivery } : {}),
         ...(profile?.name ? {} : { name: details.name }),
         ...(profile?.phone ? {} : { phone: details.phone }),
       },

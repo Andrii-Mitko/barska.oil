@@ -1,3 +1,6 @@
+import { formatPayment } from "@/lib/shop/payment";
+import type { PaymentMethod } from "@/types/order";
+
 const TELEGRAM_TIMEOUT_MS = 8000;
 
 interface OrderNotificationItem {
@@ -14,6 +17,8 @@ export interface OrderNotificationInput {
   customerName: string;
   phone: string;
   deliveryAddress: string;
+  paymentMethod?: PaymentMethod;
+  prepaymentFrom?: number;
   customerComment?: string;
   items: OrderNotificationItem[];
   totalSum: number;
@@ -43,12 +48,15 @@ export async function sendOrderNotification(
     })
     .join("\n");
 
+  const payment = formatPayment(input);
+
   const text = [
     `🛒 Нове замовлення №${input.orderNumber}`,
     ...(delayed ? ["⏳ Надсилаємо із запізненням: Telegram був недоступний"] : []),
     `👤 ${input.customerName}`,
     `📞 ${input.phone}`,
     `📦 ${input.deliveryAddress}`,
+    ...(payment ? [`💳 ${payment}`] : []),
     ...(input.customerComment ? [`💬 ${input.customerComment}`] : []),
     "——",
     itemsList,

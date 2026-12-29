@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCart } from "@/context/CartContext";
 import {
@@ -20,18 +20,37 @@ import {
   rememberCheckoutDetails,
 } from "@/lib/account/clientApi";
 import { authClient } from "@/lib/auth/authClient";
-import { formatDeliveryAddress } from "@/lib/delivery/formatDeliveryAddress";
+import {
+  PICKUP_ADDRESS,
+  formatDeliveryAddress,
+} from "@/lib/delivery/formatDeliveryAddress";
 import {
   estimateCartWeightKg,
   getWarehouseWeightProblem,
 } from "@/lib/cart/cartWeight";
 import { SHOP_PHONE, SHOP_PHONE_DISPLAY } from "@/lib/shop/contacts";
 import { OFFER_PAGE, PRIVACY_PAGE } from "@/lib/shop/legalPages";
-import { DELIVERY_TERMS, DISPATCH_TERM, PAYMENT_TERMS } from "@/lib/shop/terms";
+import {
+  PAYMENT_METHODS_BY_DELIVERY,
+  getPrepaymentFrom,
+  isPaymentAllowed,
+} from "@/lib/shop/payment";
+import {
+  DISPATCH_AFTER_CONFIRMATION,
+  DISPATCH_AFTER_PAYMENT,
+} from "@/lib/shop/terms";
 import type { NpDeliverySelection } from "@/types/novaPoshta";
+import type { DeliveryMethod, PaymentMethod } from "@/types/order";
 import styles from "./cart.module.css";
 import BackButton from "@/components/ui/BackButton/BackButton";
 import NovaPoshtaPicker from "@/components/cart/NovaPoshtaPicker/NovaPoshtaPicker";
+import RadioCards, {
+  type RadioCardOption,
+} from "@/components/forms/RadioCards/RadioCards";
+import OrderSuccess, {
+  type PlacedOrder,
+} from "./_components/OrderSuccess/OrderSuccess";
+import PickupInfo from "./_components/PickupInfo/PickupInfo";
 
 type SubmitError =
   | { kind: "unavailable"; message: string; slugs: string[] }
@@ -40,18 +59,52 @@ type SubmitError =
   | { kind: "rateLimit" }
   | { kind: "server" };
 
-interface PlacedOrder {
-  orderNumber: number | null;
-  totalSum: number;
-  deliveryAddress: string;
-  telegramUrl: string | null;
-  fromAccount: boolean;
-}
-
 type AccountState =
   | { status: "loading" }
   | { status: "guest" }
   | { status: "customer"; email: string; hasName: boolean };
+
+const DELIVERY_OPTIONS: RadioCardOption<DeliveryMethod>[] = [
+  {
+    value: "nova_poshta",
+    label: "Нова Пошта",
+    hint: "За тарифами Нової Пошти, оплачує отримувач",
+  },
+  { value: "pickup", label: "Самовивіз", hint: "Безкоштовно, м. Бар" },
+];
+
+const REQUISITES_HINT = "Реквізити повідомимо, коли підтвердимо замовлення";
+
+function getPaymentOptions(
+  deliveryMethod: DeliveryMethod,
+  prepaymentFrom: number | undefined,
+): RadioCardOption<PaymentMethod>[] {
+  const options: Record<
+    PaymentMethod,
+    Omit<RadioCardOption<PaymentMethod>, "value">
+  > = {
+    cash_on_delivery: {
+      label: "Післяплата",
+      hint: prepaymentFrom
+        ? `Для цього замовлення потрібна передоплата від ${prepaymentFrom} ₴, решту сплатите на Новій Пошті. Вона також бере комісію за переказ`
+        : "Сплатите, коли отримаєте посилку. Нова Пошта бере комісію за переказ",
+    },
+    bank_transfer: {
+      label:
+        deliveryMethod === "pickup"
+          ? "Переказ на рахунок заздалегідь"
+          : "На рахунок",
+      hint: REQUISITES_HINT,
+    },
+    cash_on_pickup: { label: "Готівкою на місці" },
+    transfer_on_pickup: { label: "Переказ на рахунок на місці" },
+  };
+
+  return PAYMENT_METHODS_BY_DELIVERY[deliveryMethod].map((value) => ({
+    value,
+    ...options[value],
+  }));
+}
 
 interface UnavailableResponseItem {
   productSlug: string;
@@ -123,14 +176,25 @@ export default function CartPage() {
 
   const {
     register,
+    control,
     handleSubmit,
     setValue,
     getValues,
+    resetField,
     formState: { errors, isSubmitting, isSubmitted },
   } = useForm<CheckoutInput>({
     resolver: zodResolver(checkoutSchema),
-    defaultValues: { delivery: toDeliveryInput(delivery) },
+    defaultValues: {
+      deliveryMethod: "nova_poshta",
+      delivery: toDeliveryInput(delivery),
+    },
   });
+
+  const [deliveryMethod, paymentMethod] = useWatch({
+    control,
+    name: ["deliveryMethod", "paymentMethod"],
+  });
+  const isPickup = deliveryMethod === "pickup";
 
   // Покупець увійшов у кабінет — підставляємо його дані в порожні поля
   useEffect(() => {
@@ -162,7 +226,10 @@ export default function CartPage() {
       if (!readSavedDelivery().warehouse && profile.delivery?.warehouse) {
         setDelivery(profile.delivery);
         saveDelivery(profile.delivery);
-        setValue("delivery", toDeliveryInput(profile.delivery));
+
+        if (getValues("deliveryMethod") === "nova_poshta") {
+          setValue("delivery", toDeliveryInput(profile.delivery));
+        }
       }
     });
 
@@ -170,6 +237,10 @@ export default function CartPage() {
   }, [getValues, setValue]);
 
   const cartWeightKg = estimateCartWeightKg(items);
+  const codPrepaymentFrom = getPrepaymentFrom("cash_on_delivery", {
+    totalSum,
+    weightKg: cartWeightKg,
+  });
 
   const changeDelivery = (next: NpDeliverySelection) => {
     setDelivery(next);
@@ -177,6 +248,24 @@ export default function CartPage() {
     setValue("delivery", toDeliveryInput(next), {
       shouldValidate: isSubmitted,
     });
+
+    if (submitError?.kind === "delivery") {
+      setSubmitError(null);
+    }
+  };
+
+  const changeDeliveryMethod = (next: DeliveryMethod) => {
+    setValue("deliveryMethod", next);
+    setValue(
+      "delivery",
+      next === "pickup" ? undefined : toDeliveryInput(delivery),
+      { shouldValidate: isSubmitted },
+    );
+
+    // Готівку на місці не заплатиш на Новій Пошті, і навпаки
+    if (paymentMethod && !isPaymentAllowed(next, paymentMethod)) {
+      resetField("paymentMethod");
+    }
 
     if (submitError?.kind === "delivery") {
       setSubmitError(null);
@@ -209,9 +298,10 @@ export default function CartPage() {
   const onSubmit = async (data: CheckoutInput) => {
     setSubmitError(null);
 
-    const weightProblem = delivery.warehouse
-      ? getWarehouseWeightProblem(delivery.warehouse, cartWeightKg)
-      : null;
+    const weightProblem =
+      data.delivery && delivery.warehouse
+        ? getWarehouseWeightProblem(delivery.warehouse, cartWeightKg)
+        : null;
 
     if (weightProblem) {
       setSubmitError({
@@ -243,7 +333,7 @@ export default function CartPage() {
           rememberCheckoutDetails({
             name: data.customerName,
             phone: data.phone,
-            delivery,
+            ...(data.delivery ? { delivery } : {}),
           });
 
           // Ім'я для шапки сайту, якщо в кабінеті його ще немає
@@ -255,7 +345,13 @@ export default function CartPage() {
         setPlacedOrder({
           orderNumber: readNumberField(responseData, "orderNumber"),
           totalSum: readNumberField(responseData, "totalSum") ?? totalSum,
-          deliveryAddress: formatDeliveryAddress(data.delivery),
+          deliveryMethod: data.deliveryMethod,
+          deliveryAddress: data.delivery
+            ? formatDeliveryAddress(data.delivery)
+            : PICKUP_ADDRESS,
+          paymentMethod: data.paymentMethod,
+          prepaymentFrom:
+            readNumberField(responseData, "prepaymentFrom") ?? undefined,
           telegramUrl: readTelegramUrl(responseData),
           fromAccount,
         });
@@ -311,49 +407,7 @@ export default function CartPage() {
     return (
       <div className={styles.page}>
         <div className="container">
-          <div className={styles.success}>
-            <h1 className={styles.successTitle}>
-              {placedOrder.orderNumber
-                ? `Замовлення №${placedOrder.orderNumber} прийнято`
-                : "Замовлення прийнято"}
-            </h1>
-            <p className={styles.successText}>
-              Сума: <strong>{placedOrder.totalSum} ₴</strong>
-            </p>
-            <p className={styles.successText}>{placedOrder.deliveryAddress}</p>
-            <p className={styles.successText}>
-              Ми зателефонуємо, щоб підтвердити замовлення, і повідомимо
-              реквізити для оплати.
-            </p>
-            {placedOrder.telegramUrl && (
-              <div className={styles.telegramBox}>
-                <a
-                  className={styles.telegramButton}
-                  href={placedOrder.telegramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Стежити за замовленням у Telegram
-                </a>
-                <p className={styles.telegramHint}>
-                  Надішлемо підтвердження, номер ТТН і повідомимо, коли посилка
-                  прибуде у відділення.
-                </p>
-              </div>
-            )}
-            {placedOrder.fromAccount && (
-              <p className={styles.successText}>
-                Статус і відстеження посилки — у розділі{" "}
-                <Link href="/account/orders" className={styles.callLink}>
-                  «Мої замовлення»
-                </Link>
-                .
-              </p>
-            )}
-            <Link href="/catalog" className={styles.backLink}>
-              Повернутися до каталогу
-            </Link>
-          </div>
+          <OrderSuccess order={placedOrder} />
         </div>
       </div>
     );
@@ -508,14 +562,44 @@ export default function CartPage() {
             )}
           </div>
 
-          <NovaPoshtaPicker
-            value={delivery}
-            onChange={changeDelivery}
-            cartWeightKg={cartWeightKg}
-            cityError={errors.delivery?.cityRef?.message}
-            warehouseError={
-              delivery.city ? errors.delivery?.warehouseRef?.message : undefined
-            }
+          <RadioCards
+            name="deliveryMethod"
+            legend="Спосіб отримання"
+            options={DELIVERY_OPTIONS}
+            value={deliveryMethod}
+            onChange={changeDeliveryMethod}
+          />
+
+          {isPickup ? (
+            <PickupInfo />
+          ) : (
+            <NovaPoshtaPicker
+              value={delivery}
+              onChange={changeDelivery}
+              cartWeightKg={cartWeightKg}
+              cityError={errors.delivery?.cityRef?.message}
+              warehouseError={
+                delivery.city
+                  ? errors.delivery?.warehouseRef?.message
+                  : undefined
+              }
+            />
+          )}
+
+          <Controller
+            name="paymentMethod"
+            control={control}
+            render={({ field, fieldState }) => (
+              <RadioCards
+                name={field.name}
+                legend="Спосіб оплати"
+                options={getPaymentOptions(deliveryMethod, codPrepaymentFrom)}
+                value={field.value}
+                onChange={field.onChange}
+                firstInputRef={field.ref}
+                error={fieldState.error?.message}
+              />
+            )}
           />
 
           <div className={styles.field}>
@@ -527,7 +611,11 @@ export default function CartPage() {
               className={`${styles.input} ${styles.textarea}`}
               rows={3}
               maxLength={CUSTOMER_COMMENT_MAX}
-              placeholder="Наприклад: зателефонуйте перед відправкою"
+              placeholder={
+                isPickup
+                  ? "Наприклад: заберу в суботу зранку"
+                  : "Наприклад: зателефонуйте перед відправкою"
+              }
               {...register("customerComment")}
             />
             {errors.customerComment && (
@@ -612,11 +700,15 @@ export default function CartPage() {
             />
           </div>
 
-          <ul className={styles.terms}>
-            <li>Оплата: {PAYMENT_TERMS}.</li>
-            <li>Відправляємо {DISPATCH_TERM}.</li>
-            <li>Доставка: {DELIVERY_TERMS}.</li>
-          </ul>
+          {!isPickup && (
+            <p className={styles.terms}>
+              Відправляємо{" "}
+              {paymentMethod === "cash_on_delivery" && !codPrepaymentFrom
+                ? DISPATCH_AFTER_CONFIRMATION
+                : DISPATCH_AFTER_PAYMENT}
+              .
+            </p>
+          )}
 
           <button
             className={styles.submit}

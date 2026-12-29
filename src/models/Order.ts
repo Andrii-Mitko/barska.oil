@@ -1,5 +1,6 @@
 import { Schema, model, models, Model } from "mongoose";
 import { ORDER_STATUSES } from "@/lib/orders/orderStatus";
+import { DELIVERY_METHODS, PAYMENT_METHODS } from "@/lib/shop/payment";
 import type { IOrder } from "@/types/order";
 
 const OrderItemSchema = new Schema(
@@ -93,6 +94,10 @@ const OrderSchema = new Schema<IOrder>(
     orderNumber: { type: Number, unique: true, sparse: true },
     customerName: { type: String, required: true },
     phone: { type: String, required: true },
+    // У старих заявок способу доставки й оплати немає
+    deliveryMethod: { type: String, enum: DELIVERY_METHODS },
+    paymentMethod: { type: String, enum: PAYMENT_METHODS },
+    prepaymentFrom: { type: Number, min: 0 },
     delivery: { type: OrderDeliverySchema },
     // Готовий рядок адреси: для адмінки, Telegram і старих заявок
     deliveryAddress: { type: String, required: true },

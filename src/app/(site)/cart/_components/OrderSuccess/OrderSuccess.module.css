@@ -1,0 +1,66 @@
+.success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 24px;
+  background-color: rgb(0 91 63 / 10%);
+  color: var(--color-green);
+  font-size: 17px;
+  text-align: center;
+}
+
+.title {
+  margin-bottom: 8px;
+  color: var(--color-green-dark);
+  font-size: clamp(24px, 5vw, 32px);
+}
+
+.text {
+  color: var(--color-text);
+  font-size: 16px;
+}
+
+.accountLink,
+.backLink {
+  border-bottom: 1px solid currentColor;
+  color: var(--color-green);
+  font-weight: 600;
+}
+
+.accountLink {
+  white-space: nowrap;
+}
+
+.backLink {
+  margin-top: 12px;
+}
+
+.telegramBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.telegramButton {
+  padding: 12px 20px;
+  border-radius: 6px;
+  background-color: #1a73a8;
+  color: var(--color-white);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.telegramHint {
+  max-width: 360px;
+  font-size: 14px;
+  color: var(--color-muted);
+}
+
+@media (hover: hover) {
+  .telegramButton:hover {
+    background-color: #156090;
+  }
+}

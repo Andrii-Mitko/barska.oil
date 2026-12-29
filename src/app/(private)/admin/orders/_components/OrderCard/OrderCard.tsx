@@ -1,7 +1,8 @@
 import OrderStatusSelect from "@/components/admin/OrderStatusSelect/OrderStatusSelect";
 import { formatKyivDateTime } from "@/lib/date/formatKyivDateTime";
-import { ORDER_STATUS_LABELS } from "@/lib/orders/orderStatus";
+import { getOrderStatusLabel } from "@/lib/orders/orderStatus";
 import { formatPhone } from "@/lib/phone/formatPhone";
+import { formatPayment } from "@/lib/shop/payment";
 import type { CustomerNotificationType, IOrder } from "@/types/order";
 import OrderTtnField from "../OrderTtnField/OrderTtnField";
 import OrderCommentField from "../OrderCommentField/OrderCommentField";
@@ -18,6 +19,15 @@ const NOTIFICATION_LABELS: Record<CustomerNotificationType, string> = {
   cancelled: "скасування",
 };
 
+function getNotificationLabel(
+  type: CustomerNotificationType,
+  isPickup: boolean,
+): string {
+  return type === "shipped" && isPickup
+    ? "готове до видачі"
+    : NOTIFICATION_LABELS[type];
+}
+
 interface OrderCardProps {
   order: IOrder;
 }
@@ -26,6 +36,8 @@ export default function OrderCard({ order }: OrderCardProps) {
   const orderId = String(order._id);
   const history = order.statusHistory ?? [];
   const notifications = order.notifications ?? [];
+  const isPickup = order.deliveryMethod === "pickup";
+  const payment = formatPayment(order);
 
   return (
     <article className={styles.card}>
@@ -71,6 +83,14 @@ export default function OrderCard({ order }: OrderCardProps) {
             )}
           </dd>
         </div>
+        {payment && (
+          <div className={styles.metaRow}>
+            <dt className={styles.metaLabel}>Оплата</dt>
+            <dd>
+              <strong>{payment}</strong>
+            </dd>
+          </div>
+        )}
         {order.customerComment && (
           <div className={styles.metaRow}>
             <dt className={styles.metaLabel}>Коментар</dt>
@@ -100,12 +120,18 @@ export default function OrderCard({ order }: OrderCardProps) {
       <p className={styles.total}>Разом: {order.totalSum} ₴</p>
 
       <div className={styles.controls}>
-        <OrderStatusSelect orderId={orderId} currentStatus={order.status} />
-        <OrderTtnField
+        <OrderStatusSelect
           orderId={orderId}
-          ttn={order.ttn ?? null}
-          status={order.status}
+          currentStatus={order.status}
+          deliveryMethod={order.deliveryMethod}
         />
+        {!isPickup && (
+          <OrderTtnField
+            orderId={orderId}
+            ttn={order.ttn ?? null}
+            status={order.status}
+          />
+        )}
       </div>
 
       {order.ttn && order.tracking && (
@@ -125,7 +151,7 @@ export default function OrderCard({ order }: OrderCardProps) {
           {history
             .map(
               (change) =>
-                `${ORDER_STATUS_LABELS[change.status]} ${formatKyivDateTime(change.changedAt, "short")}`,
+                `${getOrderStatusLabel(change.status, order.deliveryMethod)} ${formatKyivDateTime(change.changedAt, "short")}`,
             )
             .join(" → ")}
         </p>
@@ -143,7 +169,7 @@ export default function OrderCard({ order }: OrderCardProps) {
             ` · надіслано: ${notifications
               .map(
                 (notification) =>
-                  `${notification.channel === "email" ? "✉ " : ""}${NOTIFICATION_LABELS[notification.type]} ${formatKyivDateTime(notification.sentAt, "short")}`,
+                  `${notification.channel === "email" ? "✉ " : ""}${getNotificationLabel(notification.type, isPickup)} ${formatKyivDateTime(notification.sentAt, "short")}`,
               )
               .join(", ")}`}
         </p>

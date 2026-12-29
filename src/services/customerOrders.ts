@@ -1,10 +1,12 @@
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { Order } from "@/models/Order";
 import type {
+  DeliveryMethod,
   OrderItem,
   OrderStatus,
   OrderTracking,
   OrderTrackingEvent,
+  PaymentMethod,
 } from "@/types/order";
 
 const MAX_ORDERS = 50;
@@ -16,7 +18,10 @@ export interface CustomerOrderView {
   status: OrderStatus;
   items: OrderItem[];
   totalSum: number;
+  deliveryMethod?: DeliveryMethod;
   deliveryAddress: string;
+  paymentMethod?: PaymentMethod;
+  prepaymentFrom?: number;
   ttn: string | null;
   tracking: OrderTracking | null;
   trackingHistory: OrderTrackingEvent[];
@@ -29,7 +34,10 @@ interface CustomerOrderDocument {
   status: OrderStatus;
   items: OrderItem[];
   totalSum: number;
+  deliveryMethod?: DeliveryMethod;
   deliveryAddress: string;
+  paymentMethod?: PaymentMethod;
+  prepaymentFrom?: number;
   ttn?: string;
   tracking?: OrderTracking;
   trackingHistory?: OrderTrackingEvent[];
@@ -43,7 +51,7 @@ export async function getCustomerOrders(
 
   const orders = (await Order.find({ userId })
     .select(
-      "orderNumber createdAt status items totalSum deliveryAddress ttn tracking trackingHistory",
+      "orderNumber createdAt status items totalSum deliveryMethod deliveryAddress paymentMethod prepaymentFrom ttn tracking trackingHistory",
     )
     .sort({ createdAt: -1 })
     .limit(MAX_ORDERS)
@@ -62,7 +70,10 @@ export async function getCustomerOrders(
       unit: item.unit,
     })),
     totalSum: order.totalSum,
+    deliveryMethod: order.deliveryMethod,
     deliveryAddress: order.deliveryAddress,
+    paymentMethod: order.paymentMethod,
+    prepaymentFrom: order.prepaymentFrom,
     ttn: order.ttn || null,
     tracking: order.tracking ?? null,
     trackingHistory: order.trackingHistory ?? [],

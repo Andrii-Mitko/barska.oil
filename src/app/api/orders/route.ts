@@ -3,13 +3,13 @@ import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { getClientIp } from "@/lib/http/getClientIp";
-import { formatDeliveryAddress } from "@/lib/delivery/formatDeliveryAddress";
+import { getPrepaymentFrom } from "@/lib/shop/payment";
 import { Order } from "@/models/Order";
 import { orderSchema } from "@/validations/order.schema";
 import { notifyAdminAboutOrder } from "@/services/adminOrderNotifications";
 import { priceOrderItems, OrderPricingError } from "@/services/orderPricing";
 import {
-  verifyDelivery,
+  resolveDelivery,
   DeliveryValidationError,
 } from "@/services/orderDelivery";
 import { getNextOrderNumber } from "@/services/orderNumber";
@@ -50,7 +50,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const { customerName, phone, website } = parsed.data;
+    const { customerName, phone, deliveryMethod, paymentMethod, website } =
+      parsed.data;
     const customerComment = parsed.data.customerComment || undefined;
 
     // Пастка спрацювала — це бот. Кажемо "успіх", але нічого не зберігаємо
@@ -60,10 +61,18 @@ export async function POST(request: Request) {
     }
 
     // Ціни, назви та наявність — тільки з бази
-    const { items, totalSum } = await priceOrderItems(parsed.data.items);
+    const { items, totalSum, weightKg } = await priceOrderItems(
+      parsed.data.items,
+    );
+    const prepaymentFrom = getPrepaymentFrom(paymentMethod, {
+      totalSum,
+      weightKg,
+    });
 
-    const delivery = await verifyDelivery(parsed.data.delivery);
-    const deliveryAddress = formatDeliveryAddress(delivery);
+    const { delivery, deliveryAddress } = await resolveDelivery(
+      deliveryMethod,
+      parsed.data.delivery,
+    );
     const orderNumber = await getNextOrderNumber();
     // Ключ для кнопки «Стежити в Telegram»: випадковий, щоб не вгадати чужий
     const telegramToken = randomBytes(16).toString("base64url");
@@ -79,6 +88,9 @@ export async function POST(request: Request) {
       orderNumber,
       customerName,
       phone,
+      deliveryMethod,
+      paymentMethod,
+      prepaymentFrom,
       delivery,
       deliveryAddress,
       items,
@@ -99,6 +111,8 @@ export async function POST(request: Request) {
         customerName,
         phone,
         deliveryAddress,
+        paymentMethod,
+        prepaymentFrom,
         customerComment,
         items,
         totalSum,
@@ -113,6 +127,7 @@ export async function POST(request: Request) {
       {
         orderNumber,
         totalSum,
+        prepaymentFrom,
         telegramUrl: getTelegramStartUrl(telegramToken),
       },
       { status: 201 },
