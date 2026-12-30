@@ -40,7 +40,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const body: unknown = await request.json();
+    const body: unknown = await request.json().catch(() => null);
     const parsed = orderSchema.safeParse(body);
 
     if (!parsed.success) {

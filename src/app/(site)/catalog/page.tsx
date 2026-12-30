@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import type { SortOrder } from "mongoose";
 import { connectToDatabase } from "@/lib/db/mongodb";
+import { firstParam, type SearchParam } from "@/lib/http/firstParam";
 import { Category } from "@/models/Category";
 import { Product } from "@/models/Product";
 import type { ICategory } from "@/types/category";
@@ -27,10 +28,10 @@ export const dynamic = "force-dynamic";
 
 interface CatalogPageProps {
   searchParams: Promise<{
-    category?: string;
-    sort?: string;
-    q?: string;
-    volume?: string;
+    category?: SearchParam;
+    sort?: SearchParam;
+    q?: SearchParam;
+    volume?: SearchParam;
   }>;
 }
 
@@ -39,7 +40,7 @@ interface CatalogPageProps {
 export async function generateMetadata({
   searchParams,
 }: CatalogPageProps): Promise<Metadata> {
-  const { category: categorySlug } = await searchParams;
+  const categorySlug = firstParam((await searchParams).category);
 
   if (categorySlug) {
     await connectToDatabase();
@@ -72,7 +73,11 @@ export async function generateMetadata({
 }
 
 export default async function CatalogPage({ searchParams }: CatalogPageProps) {
-  const { category: categorySlug, sort, q, volume } = await searchParams;
+  const rawParams = await searchParams;
+  const categorySlug = firstParam(rawParams.category);
+  const sort = firstParam(rawParams.sort);
+  const q = firstParam(rawParams.q);
+  const volume = firstParam(rawParams.volume);
 
   await connectToDatabase();
 
@@ -107,7 +112,9 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
     filter.name = { $regex: escapeRegExp(q), $options: "i" };
   }
 
-  const sortOption = SORT_MAP[sort ?? "new"] ?? SORT_MAP.new;
+  // hasOwn, бо «?sort=constructor» знайшов би вбудовану властивість об'єкта
+  const sortOption =
+    sort && Object.hasOwn(SORT_MAP, sort) ? SORT_MAP[sort] : SORT_MAP.new;
 
   const [products, { byProduct }] = await Promise.all([
     Product.find(filter).sort(sortOption).lean() as unknown as Promise<

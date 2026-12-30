@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import Snowfall from "react-snowfall";
+import { loadImages } from "./loadImages";
 
 const REDUCE = "(prefers-reduced-motion: reduce)";
 const DESKTOP = "(min-width: 768px)";
@@ -25,16 +26,25 @@ const getServerSnapshot = () => 0;
 export default function Snow() {
   const count = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
-  const images = useMemo(() => {
-    if (typeof window === "undefined") return [];
-    return FLAKES.map((src) => {
-      const img = new Image();
-      img.src = src;
-      return img;
-    });
-  }, []);
+  const [images, setImages] = useState<HTMLImageElement[]>([]);
+  const isEnabled = count > 0;
 
-  if (count === 0) return null;
+  useEffect(() => {
+    if (!isEnabled) return;
+
+    let isActive = true;
+
+    void loadImages(FLAKES).then((loaded) => {
+      if (isActive) setImages(loaded);
+    });
+
+    return () => {
+      isActive = false;
+    };
+  }, [isEnabled]);
+
+  // Сніжинки не завантажилися — сайт просто без снігу
+  if (!isEnabled || images.length === 0) return null;
 
   // Портал у body: снег не залежить від stacking context секцій
   return createPortal(
