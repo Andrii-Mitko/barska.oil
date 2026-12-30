@@ -1,5 +1,6 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
+import { splitIntoParcels } from "@/lib/delivery/deliveryPrice";
 import type {
   NpSettlement,
   NpTrackingStatus,
@@ -24,8 +25,11 @@ const WAREHOUSE_TYPE = {
   postomat: "f9316480-5f2d-425d-bc2c-ac7cd29decf0",
 } as const;
 
-// Код помилки НП «City not found»
-const CITY_NOT_FOUND_CODE = "20000900768";
+// Коди помилок НП «City not found» і «CityRecipient not found»
+const CITY_NOT_FOUND_CODES = ["20000900768", "20000200103"];
+
+// Звідки відправляємо: м. Бар
+const SENDER_CITY_REF = "2f74cb93-c870-11dd-88ed-001d92f78697";
 
 const SETTLEMENT_TYPE_ORDER = ["м.", "смт", "с-ще", "с."];
 
@@ -85,7 +89,11 @@ interface RawTrackingDocument {
   ScheduledDeliveryDate: string;
 }
 
-type NpModel = "Address" | "TrackingDocument";
+interface RawDocumentPrice {
+  Cost: number | string;
+}
+
+type NpModel = "Address" | "TrackingDocument" | "InternetDocument";
 
 async function request<T>(
   apiKey: string,
@@ -118,7 +126,7 @@ async function request<T>(
   }
 
   if (!json.success) {
-    if (json.errorCodes?.includes(CITY_NOT_FOUND_CODE)) {
+    if (json.errorCodes?.some((code) => CITY_NOT_FOUND_CODES.includes(code))) {
       throw new NovaPoshtaCityNotFoundError();
     }
 
@@ -150,7 +158,12 @@ async function callNovaPoshta<T>(
 
   if (apiKey) {
     try {
-      return await request<T>(apiKey, modelName, calledMethod, methodProperties);
+      return await request<T>(
+        apiKey,
+        modelName,
+        calledMethod,
+        methodProperties,
+      );
     } catch (error) {
       if (!isWorthRetrying(error)) throw error;
       console.warn(`Nova Poshta ${calledMethod} з ключем: ${error.message}`);
@@ -353,6 +366,51 @@ export async function getWarehouses(
 export const getWarehouseByRef = unstable_cache(
   fetchWarehouseByRef,
   ["np-warehouse"],
+  { revalidate: DAY_SECONDS },
+);
+
+async function fetchDeliveryPrice(
+  cityRef: string,
+  kind: WarehouseKind,
+  weightKg: number,
+  sum: number,
+): Promise<number> {
+  const parcels = splitIntoParcels(weightKg);
+
+  const [document] = await callNovaPoshta<RawDocumentPrice>(
+    "InternetDocument",
+    "getDocumentPrice",
+    {
+      CitySender: SENDER_CITY_REF,
+      CityRecipient: cityRef,
+      ServiceType:
+        kind === "postomat" ? "WarehousePostomat" : "WarehouseWarehouse",
+      CargoType: "Parcel",
+      Weight: String(weightKg),
+      SeatsAmount: String(parcels.length),
+      // Без розмірів НП не приймає, а малі не впливають на ціну: рахуємо за вагою
+      OptionsSeat: parcels.map((parcelKg) => ({
+        weight: String(parcelKg),
+        volumetricWidth: "10",
+        volumetricLength: "10",
+        volumetricHeight: "10",
+      })),
+      Cost: String(sum),
+    },
+  );
+  const price = Math.round(Number(document?.Cost));
+
+  if (!(price > 0)) {
+    throw new NovaPoshtaError("Немає ціни у відповіді");
+  }
+
+  return price;
+}
+
+/** Скільки покупець заплатить за доставку посилки з м. Бар, грн */
+export const getDeliveryPrice = unstable_cache(
+  fetchDeliveryPrice,
+  ["np-price"],
   { revalidate: DAY_SECONDS },
 );
 

@@ -1,4 +1,4 @@
-export const LEGAL_UPDATED_AT = "29 грудня 2026 року";
+export const LEGAL_UPDATED_AT = "30 грудня 2026 року";
 
 export const DELIVERY_PAGE = {
   href: "/delivery",

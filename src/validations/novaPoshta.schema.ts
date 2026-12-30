@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { MAX_ESTIMATED_KG } from "@/lib/delivery/deliveryPrice";
 
 const NP_REF_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -35,4 +36,12 @@ export const warehouseQuerySchema = z.object({
     .max(50)
     .regex(SEARCH_TEXT_REGEX, LATIN_HINT)
     .transform(normalizeApostrophes),
+});
+
+export const deliveryPriceQuerySchema = z.object({
+  cityRef: npRefSchema("Некоректний населений пункт"),
+  kind: warehouseKindSchema,
+  weight: z.coerce.number().int().min(1).max(MAX_ESTIMATED_KG),
+  // Сотнями, щоб однакові запити бралися з кешу
+  sum: z.coerce.number().int().min(100).max(1_000_000).multipleOf(100),
 });

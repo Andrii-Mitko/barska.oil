@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCart } from "@/context/CartContext";
+import { useDeliveryPrice } from "@/hooks/useDeliveryPrice";
 import {
   CUSTOMER_COMMENT_MAX,
   checkoutSchema,
@@ -28,6 +29,7 @@ import {
   estimateCartWeightKg,
   getWarehouseWeightProblem,
 } from "@/lib/cart/cartWeight";
+import { getDeliveryPriceQuery } from "@/lib/delivery/deliveryPrice";
 import { SHOP_PHONE, SHOP_PHONE_DISPLAY } from "@/lib/shop/contacts";
 import { OFFER_PAGE, PRIVACY_PAGE } from "@/lib/shop/legalPages";
 import {
@@ -48,6 +50,7 @@ import NovaPoshtaPicker from "@/components/cart/NovaPoshtaPicker/NovaPoshtaPicke
 import RadioCards, {
   type RadioCardOption,
 } from "@/components/forms/RadioCards/RadioCards";
+import DeliveryNote from "./_components/DeliveryNote/DeliveryNote";
 import OrderSuccess, {
   type PlacedOrder,
 } from "./_components/OrderSuccess/OrderSuccess";
@@ -243,6 +246,11 @@ export default function CartPage() {
     totalSum,
     weightKg: cartWeightKg,
   });
+
+  const deliveryPrice = useDeliveryPrice(
+    delivery,
+    isPickup ? null : getDeliveryPriceQuery(cartWeightKg, totalSum),
+  );
 
   const changeDelivery = (next: NpDeliverySelection) => {
     setDelivery(next);
@@ -575,17 +583,24 @@ export default function CartPage() {
           {isPickup ? (
             <PickupInfo />
           ) : (
-            <NovaPoshtaPicker
-              value={delivery}
-              onChange={changeDelivery}
-              cartWeightKg={cartWeightKg}
-              cityError={errors.delivery?.cityRef?.message}
-              warehouseError={
-                delivery.city
-                  ? errors.delivery?.warehouseRef?.message
-                  : undefined
-              }
-            />
+            <>
+              <NovaPoshtaPicker
+                value={delivery}
+                onChange={changeDelivery}
+                cartWeightKg={cartWeightKg}
+                cityError={errors.delivery?.cityRef?.message}
+                warehouseError={
+                  delivery.city
+                    ? errors.delivery?.warehouseRef?.message
+                    : undefined
+                }
+              />
+              <DeliveryNote
+                price={deliveryPrice}
+                // Вага мішка є лише в комбікорму
+                isOwnProduction={items.every((item) => !item.weightKg)}
+              />
+            </>
           )}
 
           <Controller

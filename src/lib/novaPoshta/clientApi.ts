@@ -58,3 +58,21 @@ export async function fetchWarehouses(
   const data = await getJson(`/api/np/warehouses?${params}`, signal);
   return readList<NpWarehouse>(data, "warehouses");
 }
+
+export async function fetchDeliveryPrice(
+  query: string,
+  signal: AbortSignal,
+): Promise<number> {
+  const data = await getJson(`/api/np/price?${query}`, signal);
+
+  if (
+    typeof data !== "object" ||
+    data === null ||
+    !("price" in data) ||
+    typeof data.price !== "number"
+  ) {
+    throw new Error(FALLBACK_ERROR);
+  }
+
+  return data.price;
+}
