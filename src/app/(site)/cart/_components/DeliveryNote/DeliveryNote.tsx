@@ -20,9 +20,6 @@ export default function DeliveryNote({
           Доставка за тарифом Нової Пошти приблизно <strong>{price} ₴</strong>
         </p>
       )}
-      {isOwnProduction && (
-        <p className={styles.producer}>Ціна від виробника, без переплат</p>
-      )}
     </div>
   );
 }
