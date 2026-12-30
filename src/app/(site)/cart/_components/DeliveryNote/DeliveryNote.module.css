@@ -1,7 +1,7 @@
 .note {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   padding: 12px 14px;
   border: 1px solid var(--color-border);
   background-color: var(--color-white);
@@ -18,5 +18,4 @@
 .producer {
   color: var(--color-muted);
   font-size: 14px;
-  line-height: 1.45;
 }
