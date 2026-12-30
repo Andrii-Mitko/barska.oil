@@ -1,6 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { getWarehouses } from "@/services/novaPoshta";
+import {
+  NovaPoshtaCityNotFoundError,
+  getWarehouses,
+} from "@/services/novaPoshta";
 import { warehouseQuerySchema } from "@/validations/novaPoshta.schema";
 
 const CACHE_HEADERS = {
@@ -29,6 +32,13 @@ export async function GET(request: NextRequest) {
     const warehouses = await getWarehouses(cityRef, kind, q);
     return NextResponse.json({ warehouses }, { headers: CACHE_HEADERS });
   } catch (error) {
+    if (error instanceof NovaPoshtaCityNotFoundError) {
+      return NextResponse.json(
+        { error: "Не знайшли цей населений пункт. Оберіть його ще раз." },
+        { status: 404 },
+      );
+    }
+
     console.error("Nova Poshta warehouses:", error);
     return NextResponse.json(
       { error: "Нова Пошта не відповідає. Спробуйте за хвилину." },

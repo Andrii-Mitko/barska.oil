@@ -24,6 +24,9 @@ const WAREHOUSE_TYPE = {
   postomat: "f9316480-5f2d-425d-bc2c-ac7cd29decf0",
 } as const;
 
+// Код помилки НП «City not found»
+const CITY_NOT_FOUND_CODE = "20000900768";
+
 const SETTLEMENT_TYPE_ORDER = ["м.", "смт", "с-ще", "с."];
 
 export class NovaPoshtaError extends Error {
@@ -33,10 +36,20 @@ export class NovaPoshtaError extends Error {
   }
 }
 
+// НП працює, але такого населеного пункту в неї немає (наприклад, давно
+// збережений у браузері). Повторювати запит немає сенсу
+export class NovaPoshtaCityNotFoundError extends NovaPoshtaError {
+  constructor() {
+    super("City not found");
+    this.name = "NovaPoshtaCityNotFoundError";
+  }
+}
+
 interface NpResponse<T> {
   success: boolean;
   data: T[];
   errors: string[];
+  errorCodes?: string[];
 }
 
 interface RawSettlement {
@@ -105,6 +118,10 @@ async function request<T>(
   }
 
   if (!json.success) {
+    if (json.errorCodes?.includes(CITY_NOT_FOUND_CODE)) {
+      throw new NovaPoshtaCityNotFoundError();
+    }
+
     throw new NovaPoshtaError(json.errors.join("; ") || "Невідома помилка");
   }
 
@@ -113,6 +130,13 @@ async function request<T>(
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isWorthRetrying(error: unknown): error is NovaPoshtaError {
+  return (
+    error instanceof NovaPoshtaError &&
+    !(error instanceof NovaPoshtaCityNotFoundError)
+  );
 }
 
 // НП не пропускає кілька одночасних запитів з одним ключем,
@@ -128,7 +152,7 @@ async function callNovaPoshta<T>(
     try {
       return await request<T>(apiKey, modelName, calledMethod, methodProperties);
     } catch (error) {
-      if (!(error instanceof NovaPoshtaError)) throw error;
+      if (!isWorthRetrying(error)) throw error;
       console.warn(`Nova Poshta ${calledMethod} з ключем: ${error.message}`);
     }
   }
@@ -136,7 +160,7 @@ async function callNovaPoshta<T>(
   try {
     return await request<T>("", modelName, calledMethod, methodProperties);
   } catch (error) {
-    if (!(error instanceof NovaPoshtaError)) throw error;
+    if (!isWorthRetrying(error)) throw error;
     await wait(RETRY_DELAY_MS);
     return request<T>("", modelName, calledMethod, methodProperties);
   }
