@@ -1,23 +1,27 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ShoppingCart, Menu, X } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import AccountLink from "@/components/layout/AccountLink/AccountLink";
+import MobileMenu from "@/components/layout/MobileMenu/MobileMenu";
+import type { CatalogMenuSection } from "@/types/catalogMenu";
 import styles from "./Header.module.css";
 
-export default function Header() {
-  const { totalItems } = useCart();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
+interface HeaderProps {
+  catalogMenu: CatalogMenuSection[];
+}
 
-  const closeMenu = () => setIsMenuOpen(false);
+export default function Header({ catalogMenu }: HeaderProps) {
+  const { totalItems } = useCart();
 
   return (
     <header className={styles.header}>
       <div className={`container ${styles.inner}`}>
-        <Link href="/" className={styles.logo} onClick={closeMenu}>
+        <MobileMenu catalogMenu={catalogMenu} />
+
+        <Link href="/" className={styles.logo}>
           <Image
             src="/logo.png"
             alt="Барська Олія"
@@ -47,77 +51,20 @@ export default function Header() {
         </nav>
 
         <div className={styles.actions}>
-          <AccountLink
-            className={styles.accountLink}
-            onClick={closeMenu}
-          />
+          <AccountLink className={styles.accountLink} />
 
-          <Link
-            href="/cart"
-            className={styles.cartLink}
-            onClick={closeMenu}
-            aria-label="Кошик"
-          >
+          <Link href="/cart" className={styles.cartLink} aria-label="Кошик">
             <ShoppingCart size={22} />
             {totalItems > 0 && (
               <span className={styles.cartBadge}>{totalItems}</span>
             )}
           </Link>
 
-          <a
-            href="tel:+380677407135"
-            className={styles.phoneButton}
-            onClick={closeMenu}
-          >
+          <a href="tel:+380677407135" className={styles.phoneButton}>
             +380 67 740 71 35
           </a>
-
-          <button
-            type="button"
-            className={styles.burgerButton}
-            onClick={() => setIsMenuOpen((open) => !open)}
-            aria-label={isMenuOpen ? "Закрити меню" : "Відкрити меню"}
-          >
-            {isMenuOpen ? <X size={26} /> : <Menu size={26} />}
-          </button>
         </div>
       </div>
-
-      {isMenuOpen && (
-        <div className={styles.mobileMenu}>
-          <Link href="/" className={styles.mobileNavLink} onClick={closeMenu}>
-            Головна
-          </Link>
-          <Link
-            href="/catalog"
-            className={styles.mobileNavLink}
-            onClick={closeMenu}
-          >
-            Продукція
-          </Link>
-          <Link
-            href="/#about"
-            className={styles.mobileNavLink}
-            onClick={closeMenu}
-          >
-            Про нас
-          </Link>
-          <Link
-            href="/#contacts"
-            className={styles.mobileNavLink}
-            onClick={closeMenu}
-          >
-            Контакти
-          </Link>
-          <Link
-            href="/account"
-            className={styles.mobileNavLink}
-            onClick={closeMenu}
-          >
-            Особистий кабінет
-          </Link>
-        </div>
-      )}
     </header>
   );
 }

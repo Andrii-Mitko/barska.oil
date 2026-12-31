@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { getFeedShortName, groupFeeds } from "@/lib/catalog/feedGroups";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { formatVolume } from "@/lib/product/formatVolume";
@@ -57,11 +58,10 @@ function getFeedMenuGroups(allFeeds: MenuFeed[]): CatalogMenuGroup[] {
   }));
 }
 
-/**
- * Меню каталогу. Групи без товарів не показуємо, а в самих групах —
- * лише те, що є в наявності
- */
-export async function getCatalogMenu(): Promise<CatalogMenuSection[]> {
+async function loadGroups(): Promise<{
+  oil: CatalogMenuGroup[];
+  feed: CatalogMenuGroup[];
+}> {
   await connectToDatabase();
 
   const [categories, products, feeds] = await Promise.all([
@@ -76,25 +76,38 @@ export async function getCatalogMenu(): Promise<CatalogMenuSection[]> {
     Feed.find().select("name slug weightKg inStock").lean<MenuFeed[]>(),
   ]);
 
+  return {
+    oil: [
+      { href: "/catalog", label: "Вся олія", products: [] },
+      ...getOilGroups(categories, products),
+    ],
+    feed: [
+      { href: "/feed", label: "Весь комбікорм", products: [] },
+      ...getFeedMenuGroups(feeds),
+    ],
+  };
+}
+
+/**
+ * Меню каталогу. Групи без товарів не показуємо, а в самих групах —
+ * лише те, що є в наявності. Меню потрібне і в шапці, і на сторінці,
+ * тож cache робить один запит на двох
+ */
+export const getCatalogMenu = cache(async (): Promise<CatalogMenuSection[]> => {
+  const { oil, feed } = await loadGroups().catch((error: unknown) => {
+    // Шапка є на кожній сторінці: без бази лишаємо самі розділи
+    console.error("Catalog menu error:", error);
+    return { oil: [], feed: [] };
+  });
+
   return [
     {
       href: "/catalog",
       label: "Соняшникова олія",
       icon: "🟡",
-      groups: [
-        { href: "/catalog", label: "Вся олія", products: [] },
-        ...getOilGroups(categories, products),
-      ],
+      groups: oil,
     },
     { href: "/makukha", label: "Макуха", icon: "🌻", groups: [] },
-    {
-      href: "/feed",
-      label: "Комбікорм",
-      icon: "🌾",
-      groups: [
-        { href: "/feed", label: "Весь комбікорм", products: [] },
-        ...getFeedMenuGroups(feeds),
-      ],
-    },
+    { href: "/feed", label: "Комбікорм", icon: "🌾", groups: feed },
   ];
-}
+});

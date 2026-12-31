@@ -1,6 +1,9 @@
 import { ChevronDown } from "lucide-react";
 import Link from "next/link";
-import type { CatalogMenuSection } from "@/types/catalogMenu";
+import type {
+  CatalogMenuGroup as Group,
+  CatalogMenuSection,
+} from "@/types/catalogMenu";
 import CatalogMenuGroup from "./CatalogMenuGroup";
 import styles from "./CatalogMenu.module.css";
 
@@ -8,6 +11,10 @@ interface CatalogMenuProps {
   sections: CatalogMenuSection[];
   // Адреса відкритої сторінки, наприклад «/feed?for=broilers»
   currentHref: string;
+}
+
+function hasProduct({ products }: Group, href: string): boolean {
+  return products.some((product) => product.href === href);
 }
 
 export default function CatalogMenu({
@@ -43,7 +50,10 @@ export default function CatalogMenu({
           <details
             key={href}
             className={styles.group}
-            open={currentHref.startsWith(href)}
+            open={
+              currentHref.startsWith(href) ||
+              groups.some((group) => hasProduct(group, currentHref))
+            }
           >
             <summary className={styles.section}>
               {title}
@@ -56,14 +66,16 @@ export default function CatalogMenu({
 
             <ul className={styles.groups}>
               {groups.map((group) => {
-                const isCurrent = group.href === currentHref;
+                const isActive =
+                  group.href === currentHref || hasProduct(group, currentHref);
 
                 return (
                   <CatalogMenuGroup
                     // Інший розділ — група знову відкрита або закрита сама
-                    key={`${group.href} ${isCurrent}`}
+                    key={`${group.href} ${isActive}`}
                     group={group}
-                    isCurrent={isCurrent}
+                    currentHref={currentHref}
+                    isInitiallyOpen={isActive}
                   />
                 );
               })}

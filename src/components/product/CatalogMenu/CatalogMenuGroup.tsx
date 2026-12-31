@@ -8,15 +8,17 @@ import styles from "./CatalogMenu.module.css";
 
 interface CatalogMenuGroupProps {
   group: Group;
-  isCurrent: boolean;
+  currentHref: string;
+  isInitiallyOpen: boolean;
 }
 
 /** Назва відкриває розділ справа, стрілка лише показує товари під нею */
 export default function CatalogMenuGroup({
   group: { href, label, products },
-  isCurrent,
+  currentHref,
+  isInitiallyOpen,
 }: CatalogMenuGroupProps) {
-  const [isOpen, setIsOpen] = useState(isCurrent);
+  const [isOpen, setIsOpen] = useState(isInitiallyOpen);
   const listId = useId();
 
   return (
@@ -25,7 +27,7 @@ export default function CatalogMenuGroup({
         <Link
           href={href}
           className={styles.item}
-          aria-current={isCurrent ? "page" : undefined}
+          aria-current={href === currentHref ? "page" : undefined}
           onClick={() => setIsOpen(true)}
         >
           {label}
@@ -49,7 +51,11 @@ export default function CatalogMenuGroup({
         <ul id={listId} className={styles.products} hidden={!isOpen}>
           {products.map((product) => (
             <li key={product.href}>
-              <Link href={product.href} className={styles.product}>
+              <Link
+                href={product.href}
+                className={styles.product}
+                aria-current={product.href === currentHref ? "page" : undefined}
+              >
                 {product.label}
               </Link>
             </li>
