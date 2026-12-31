@@ -1,7 +1,12 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import type { SortOrder } from "mongoose";
+import {
+  CATALOG_VIEW_COOKIE,
+  parseCatalogView,
+} from "@/lib/catalog/catalogView";
 import { connectToDatabase } from "@/lib/db/mongodb";
 import { firstParam, type SearchParam } from "@/lib/http/firstParam";
 import { Category } from "@/models/Category";
@@ -10,7 +15,7 @@ import type { ICategory } from "@/types/category";
 import type { IProduct } from "@/types/product";
 import { getReviewStats } from "@/services/reviews";
 import ProductCard from "@/components/product/ProductCard/ProductCard";
-import CatalogControls from "@/components/product/CatalogControls/CatalogControls";
+import CatalogProducts from "./_components/CatalogProducts/CatalogProducts";
 import styles from "./catalog.module.css";
 
 const SORT_MAP: Record<string, Record<string, SortOrder>> = {
@@ -25,6 +30,9 @@ function escapeRegExp(value: string): string {
 }
 
 export const dynamic = "force-dynamic";
+
+// На телефоні це перший ряд, на комп'ютері його половина
+const ABOVE_FOLD_CARDS = 2;
 
 interface CatalogPageProps {
   searchParams: Promise<{
@@ -78,6 +86,9 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
   const sort = firstParam(rawParams.sort);
   const q = firstParam(rawParams.q);
   const volume = firstParam(rawParams.volume);
+  const view = parseCatalogView(
+    (await cookies()).get(CATALOG_VIEW_COOKIE)?.value,
+  );
 
   await connectToDatabase();
 
@@ -148,48 +159,6 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
           </p>
         </header>
 
-        <section className={styles.productTypes} aria-label="Види продукції">
-          <Link href="/catalog" className={styles.productType}>
-            <span className={styles.productTypeIcon}>🟡</span>
-
-            <span>
-              <strong className={styles.productTypeTitle}>
-                Соняшникова олія
-              </strong>
-
-              <span className={styles.productTypeDescription}>
-                Рафінована та холодного пресування
-              </span>
-            </span>
-          </Link>
-
-          <Link href="/makukha" className={styles.productType}>
-            <span className={styles.productTypeIcon}>🌻</span>
-
-            <span>
-              <strong className={styles.productTypeTitle}>
-                Соняшникова макуха
-              </strong>
-
-              <span className={styles.productTypeDescription}>
-                Корм власного виробництва
-              </span>
-            </span>
-          </Link>
-
-          <Link href="/feed" className={styles.productType}>
-            <span className={styles.productTypeIcon}>🌾</span>
-
-            <span>
-              <strong className={styles.productTypeTitle}>Комбікорм</strong>
-
-              <span className={styles.productTypeDescription}>
-                Кормові суміші для тварин та птиці
-              </span>
-            </span>
-          </Link>
-        </section>
-
         <section className={styles.oilCatalog}>
           <div className={styles.oilHeader}>
             <p className={styles.oilEyebrow}>ОСНОВНА ПРОДУКЦІЯ</p>
@@ -228,26 +197,58 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
           </nav>
 
           <Suspense fallback={null}>
-            <CatalogControls availableVolumes={availableVolumes} />
-          </Suspense>
-
-          {products.length > 0 ? (
-            <div className={styles.products}>
-              {products.map((product) => (
+            <CatalogProducts
+              initialView={view}
+              availableVolumes={availableVolumes}
+              emptyText={
+                q
+                  ? "За цим запитом нічого не знайдено."
+                  : "Товарів у цій категорії поки немає."
+              }
+            >
+              {products.map((product, index) => (
                 <ProductCard
                   key={product._id}
                   product={product}
+                  view={view}
                   rating={byProduct[product.slug]}
+                  isAboveFold={index < ABOVE_FOLD_CARDS}
                 />
               ))}
-            </div>
-          ) : (
-            <p className={styles.empty}>
-              {q
-                ? "За цим запитом нічого не знайдено."
-                : "Товарів у цій категорії поки немає."}
-            </p>
-          )}
+            </CatalogProducts>
+          </Suspense>
+        </section>
+
+        <section className={styles.otherProducts}>
+          <h2 className={styles.oilTitle}>Інша продукція</h2>
+
+          <div className={styles.productTypes}>
+            <Link href="/makukha" className={styles.productType}>
+              <span className={styles.productTypeIcon}>🌻</span>
+
+              <span>
+                <strong className={styles.productTypeTitle}>
+                  Соняшникова макуха
+                </strong>
+
+                <span className={styles.productTypeDescription}>
+                  Корм власного виробництва
+                </span>
+              </span>
+            </Link>
+
+            <Link href="/feed" className={styles.productType}>
+              <span className={styles.productTypeIcon}>🌾</span>
+
+              <span>
+                <strong className={styles.productTypeTitle}>Комбікорм</strong>
+
+                <span className={styles.productTypeDescription}>
+                  Кормові суміші для тварин та птиці
+                </span>
+              </span>
+            </Link>
+          </div>
         </section>
       </div>
     </main>

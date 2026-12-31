@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import styles from "./CatalogControls.module.css";
 
 const SORT_OPTIONS = [
@@ -18,10 +18,13 @@ function formatVolume(volumeMl: number): string {
 
 interface CatalogControlsProps {
   availableVolumes: number[];
+  // Перемикач вигляду
+  children: ReactNode;
 }
 
 export default function CatalogControls({
   availableVolumes,
+  children,
 }: CatalogControlsProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -69,6 +72,23 @@ export default function CatalogControls({
       />
 
       <select
+        value={searchParams.get("volume") ?? ""}
+        onChange={(event) =>
+          updateParams({ volume: event.target.value || null })
+        }
+        className={styles.sort}
+        aria-label="Об'єм"
+      >
+        <option value="">Будь-який об&apos;єм</option>
+
+        {availableVolumes.map((volumeMl) => (
+          <option key={volumeMl} value={volumeMl}>
+            {formatVolume(volumeMl)}
+          </option>
+        ))}
+      </select>
+
+      <select
         value={searchParams.get("sort") ?? "new"}
         onChange={(event) => updateParams({ sort: event.target.value })}
         className={styles.sort}
@@ -81,24 +101,7 @@ export default function CatalogControls({
         ))}
       </select>
 
-      {availableVolumes.length > 0 && (
-        <select
-          value={searchParams.get("volume") ?? ""}
-          onChange={(event) =>
-            updateParams({ volume: event.target.value || null })
-          }
-          className={styles.sort}
-          aria-label="Об'єм"
-        >
-          <option value="">Будь-який об&apos;єм</option>
-
-          {availableVolumes.map((volumeMl) => (
-            <option key={volumeMl} value={volumeMl}>
-              {formatVolume(volumeMl)}
-            </option>
-          ))}
-        </select>
-      )}
+      {children}
     </div>
   );
 }

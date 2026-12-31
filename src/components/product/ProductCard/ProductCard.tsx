@@ -1,16 +1,27 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import AddToCartButton from "@/components/product/AddToCartButton/AddToCartButton";
 import RatingBadge from "@/components/reviews/RatingBadge/RatingBadge";
+import type { CatalogView } from "@/lib/catalog/catalogView";
 import type { IProduct } from "@/types/product";
 import type { RatingSummary } from "@/types/review";
 import { isNewYearSeason } from "@/lib/season";
 
 import styles from "./ProductCard.module.css";
 
+const IMAGE_SIZES: Record<CatalogView, string> = {
+  grid: "(max-width: 599px) 50vw, (max-width: 899px) 33vw, 25vw",
+  large: "(max-width: 599px) 100vw, (max-width: 899px) 50vw, 33vw",
+  list: "(max-width: 899px) 112px, 168px",
+};
+
 interface ProductCardProps {
   product: IProduct;
+  view: CatalogView;
   rating?: RatingSummary;
+  // Для перших карток: їхні фото видно одразу
+  isAboveFold?: boolean;
 }
 
 function formatVolume(volumeMl: number): string {
@@ -18,9 +29,16 @@ function formatVolume(volumeMl: number): string {
   return `${liters % 1 === 0 ? liters : liters.toFixed(1)} Л`;
 }
 
-export default function ProductCard({ product, rating }: ProductCardProps) {
+export default function ProductCard({
+  product,
+  view,
+  rating,
+  isAboveFold = false,
+}: ProductCardProps) {
+  const image = product.images[0];
+
   return (
-    <Link href={`/product/${product.slug}`} className={styles.card}>
+    <article className={styles.card}>
       <div className={styles.imageWrapper}>
         <span className={styles.volumeSeal}>
           {formatVolume(product.volumeMl)}
@@ -31,12 +49,13 @@ export default function ProductCard({ product, rating }: ProductCardProps) {
           <span className={styles.festiveTag}>🎄 До свят</span>
         )}
 
-        {product.images[0] ? (
+        {image ? (
           <Image
-            src={product.images[0]}
+            src={image}
             alt={product.name}
             fill
-            sizes="(max-width: 599px) 100vw, (max-width: 899px) 50vw, (max-width: 1199px) 33vw, 25vw"
+            sizes={IMAGE_SIZES[view]}
+            loading={isAboveFold ? "eager" : "lazy"}
             className={styles.image}
           />
         ) : (
@@ -51,7 +70,11 @@ export default function ProductCard({ product, rating }: ProductCardProps) {
       </div>
 
       <div className={styles.info}>
-        <h3 className={styles.name}>{product.name}</h3>
+        <h3 className={styles.name}>
+          <Link href={`/product/${product.slug}`} className={styles.link}>
+            {product.name}
+          </Link>
+        </h3>
 
         <RatingBadge rating={rating} />
 
@@ -59,7 +82,21 @@ export default function ProductCard({ product, rating }: ProductCardProps) {
           <span className={styles.price}>{product.price} ₴</span>
           <span className={styles.priceCaption}>за пляшку</span>
         </div>
+
+        {product.inStock && (
+          <div className={styles.action}>
+            <AddToCartButton
+              product={{
+                productSlug: product.slug,
+                productName: product.name,
+                pricePerUnit: product.price,
+                image,
+                volumeMl: product.volumeMl,
+              }}
+            />
+          </div>
+        )}
       </div>
-    </Link>
+    </article>
   );
 }

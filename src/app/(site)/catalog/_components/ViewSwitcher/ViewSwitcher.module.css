@@ -1,0 +1,29 @@
+.switcher {
+  display: flex;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-white);
+}
+
+.button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  color: var(--color-green);
+  cursor: pointer;
+}
+
+.button[aria-pressed="true"] {
+  background-color: var(--color-green);
+  color: var(--color-white);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: -2px;
+}

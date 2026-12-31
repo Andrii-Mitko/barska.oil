@@ -1,11 +1,11 @@
+/* Вигляд (плитка, великі картки, список) задає data-view на сітці каталогу */
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   height: 100%;
+  border: 1px solid var(--color-border);
   background-color: var(--color-white);
-  border-width: 1px;
-  border-style: solid;
-  border-color: var(--color-border);
   transition: border-color 200ms ease;
 }
 
@@ -16,13 +16,15 @@
 .imageWrapper {
   position: relative;
   width: 100%;
-  aspect-ratio: 9 / 16;
+  aspect-ratio: 2 / 3;
   overflow: hidden;
   background-color: var(--color-cream);
 }
 
+/* Фото вищі за рамку: зрізаємо низ, щоб кришка лишалася в кадрі */
 .image {
-  object-fit: contain;
+  object-fit: cover;
+  object-position: 50% 15%;
   transition: transform 300ms ease;
 }
 
@@ -44,23 +46,36 @@
 
 .volumeSeal {
   position: absolute;
-  top: 12px;
-  left: 12px;
+  top: 8px;
+  left: 8px;
   z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--color-muted);
   border-radius: 50%;
-  border-width: 1px;
-  border-style: solid;
-  border-color: var(--color-muted);
   background-color: var(--color-gold);
   color: var(--color-green-dark);
   font-family: var(--font-number), monospace;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 18%);
+}
+
+.festiveTag {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background-color: var(--color-green);
+  color: var(--color-gold-light);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
   box-shadow: 0 2px 6px rgb(0 0 0 / 18%);
 }
 
@@ -75,83 +90,155 @@
 }
 
 .outOfStockLabel {
-  padding-top: 8px;
-  padding-right: 16px;
-  padding-bottom: 8px;
-  padding-left: 16px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-muted);
   background-color: var(--color-white);
-  border-width: 1px;
-  border-style: solid;
-  border-color: var(--color-muted);
   color: var(--color-text);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
+  text-align: center;
 }
 
 .info {
   display: flex;
   flex: 1;
   flex-direction: column;
+  align-items: flex-start;
   gap: 6px;
-  padding: 20px;
+  min-width: 0;
+  padding: 10px;
 }
 
 .name {
   color: var(--color-green-dark);
-  font-size: 22px;
+  font-size: clamp(15px, 4.5vw, 17px);
   font-weight: 600;
   line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* Посилання накриває всю картку, кнопка лежить вище */
+.link::after {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  content: "";
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.link:focus-visible::after {
+  outline: 2px solid var(--color-green);
+  outline-offset: 2px;
 }
 
 .footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px;
+  gap: 0 8px;
+  width: 100%;
   margin-top: auto;
-  padding-top: 14px;
-  border-top-width: 1px;
-  border-top-style: dashed;
-  border-top-color: var(--color-border);
+  padding-top: 8px;
+  border-top: 1px dashed var(--color-border);
 }
 
 .price {
-  font-family: var(--font-number), monospace;
-  font-size: 26px;
-  font-weight: 700;
   color: var(--color-green-dark);
+  font-family: var(--font-number), monospace;
+  font-size: 22px;
+  font-weight: 700;
 }
 
 .priceCaption {
-  font-size: 13px;
   color: var(--color-muted);
+  font-size: 13px;
 }
 
-@media (min-width: 600px) {
-  .name {
-    font-size: 24px;
+.action {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+}
+
+[data-view="large"] .info {
+  gap: 8px;
+  padding: 16px;
+}
+
+[data-view="large"] .name {
+  font-size: 22px;
+}
+
+[data-view="large"] .price {
+  font-size: 26px;
+}
+
+[data-view="list"] .card {
+  flex-direction: row;
+}
+
+[data-view="list"] .imageWrapper {
+  flex-shrink: 0;
+  width: 112px;
+  aspect-ratio: auto;
+}
+
+[data-view="list"] .festiveTag {
+  display: none;
+}
+
+[data-view="list"] .outOfStockLabel {
+  margin: 0 6px;
+}
+
+[data-view="list"] .info {
+  padding: 12px;
+}
+
+@media (min-width: 900px) {
+  .volumeSeal {
+    top: 12px;
+    left: 12px;
+    width: 52px;
+    height: 52px;
+    font-size: 13px;
   }
-}
 
-@media (min-width: 1200px) {
+  .festiveTag {
+    top: 12px;
+    right: 12px;
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  .info {
+    padding: 16px;
+  }
+
   .name {
+    font-size: 22px;
+  }
+
+  .price {
     font-size: 26px;
   }
-}
 
-.festiveTag {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  z-index: 1;
-  padding-top: 4px;
-  padding-right: 10px;
-  padding-bottom: 4px;
-  padding-left: 10px;
-  border-radius: 999px;
-  background-color: var(--color-green);
-  color: var(--color-gold-light);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.4;
-  box-shadow: 0 2px 6px rgb(0 0 0 / 18%);
+  [data-view="large"] .info {
+    padding: 20px;
+  }
+
+  [data-view="large"] .name {
+    font-size: 26px;
+  }
+
+  [data-view="list"] .imageWrapper {
+    width: 168px;
+  }
+
+  [data-view="list"] .info {
+    padding: 20px;
+  }
 }
