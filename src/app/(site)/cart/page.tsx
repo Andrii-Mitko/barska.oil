@@ -595,11 +595,7 @@ export default function CartPage() {
                     : undefined
                 }
               />
-              <DeliveryNote
-                price={deliveryPrice}
-                // Вага мішка є лише в комбікорму
-                isOwnProduction={items.every((item) => !item.weightKg)}
-              />
+              <DeliveryNote price={deliveryPrice} />
             </>
           )}
 

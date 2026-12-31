@@ -201,8 +201,21 @@
   .catalog {
     padding-bottom: 120px;
   }
+}
 
+/* Далі зліва є меню каталогу: розділи й категорії вже в ньому */
+@media (min-width: 1024px) {
   .header {
-    margin-bottom: 32px;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .categories,
+  .otherProducts {
+    display: none;
   }
 }

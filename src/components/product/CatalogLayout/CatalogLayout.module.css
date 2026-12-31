@@ -1,0 +1,28 @@
+.menu {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    align-items: start;
+    gap: 32px;
+  }
+
+  /* Під закріпленою шапкою сайту */
+  .menu {
+    display: block;
+    position: sticky;
+    top: 113px;
+    max-height: calc(100vh - 129px);
+    overflow-y: auto;
+  }
+}
+
+@media (min-width: 1200px) {
+  .menu {
+    top: 149px;
+    max-height: calc(100vh - 165px);
+  }
+}

@@ -5,6 +5,7 @@ import { connectToDatabase } from "@/lib/db/mongodb";
 import { Makukha } from "@/models/Makukha";
 import type { CartProduct } from "@/types/cart";
 import type { IMakukha } from "@/types/makukha";
+import CatalogLayout from "@/components/product/CatalogLayout/CatalogLayout";
 import AddToCart from "@/components/product/AddToCart/AddToCart";
 import MobileCartBar from "@/components/product/MobileCartBar/MobileCartBar";
 import ReviewsSection from "@/components/reviews/ReviewsSection/ReviewsSection";
@@ -42,48 +43,50 @@ export default async function MakukhaPage() {
   return (
     <main className={styles.page}>
       <div className={`container ${styles.inner}`}>
-        <p className={styles.eyebrow}>Власне виробництво</p>
+        <CatalogLayout currentHref="/makukha">
+          <p className={styles.eyebrow}>Власне виробництво</p>
 
-        <div className={styles.content}>
-          <div>
-            {makukha.image ? (
-              <div className={styles.imageWrapper}>
-                <Image
-                  src={makukha.image}
-                  alt={makukha.name}
-                  width={600}
-                  height={600}
-                  className={styles.image}
-                  priority
-                />
-              </div>
-            ) : (
-              <div className={styles.noImage}>Фото товару відсутнє</div>
-            )}
+          <div className={styles.content}>
+            <div>
+              {makukha.image ? (
+                <div className={styles.imageWrapper}>
+                  <Image
+                    src={makukha.image}
+                    alt={makukha.name}
+                    width={600}
+                    height={600}
+                    className={styles.image}
+                    priority
+                  />
+                </div>
+              ) : (
+                <div className={styles.noImage}>Фото товару відсутнє</div>
+              )}
+            </div>
+
+            <div className={styles.info}>
+              <h1 className={styles.title}>{makukha.name}</h1>
+
+              <p
+                className={`${styles.availability} ${
+                  makukha.inStock ? styles.available : styles.unavailable
+                }`}
+              >
+                {makukha.inStock ? "В наявності" : "Немає в наявності"}
+              </p>
+
+              <AddToCart product={cartProduct} inStock={makukha.inStock} />
+
+              {makukha.description && (
+                <p className={styles.description}>{makukha.description}</p>
+              )}
+            </div>
           </div>
 
-          <div className={styles.info}>
-            <h1 className={styles.title}>{makukha.name}</h1>
+          <ProductDetails />
 
-            <p
-              className={`${styles.availability} ${
-                makukha.inStock ? styles.available : styles.unavailable
-              }`}
-            >
-              {makukha.inStock ? "В наявності" : "Немає в наявності"}
-            </p>
-
-            <AddToCart product={cartProduct} inStock={makukha.inStock} />
-
-            {makukha.description && (
-              <p className={styles.description}>{makukha.description}</p>
-            )}
-          </div>
-        </div>
-
-        <ProductDetails />
-
-        <ReviewsSection productSlug={cartProduct.productSlug} />
+          <ReviewsSection productSlug={cartProduct.productSlug} />
+        </CatalogLayout>
       </div>
 
       <MobileCartBar product={cartProduct} inStock={makukha.inStock} />

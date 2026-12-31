@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
+import { formatVolume } from "@/lib/product/formatVolume";
 import styles from "./CatalogControls.module.css";
 
 const SORT_OPTIONS = [
@@ -9,12 +10,6 @@ const SORT_OPTIONS = [
   { value: "price-asc", label: "Дешевші спочатку" },
   { value: "price-desc", label: "Дорожчі спочатку" },
 ];
-
-// 1000 → "1 л", 4500 → "4.5 л"
-function formatVolume(volumeMl: number): string {
-  const liters = volumeMl / 1000;
-  return `${Number.isInteger(liters) ? liters : liters.toFixed(1)} л`;
-}
 
 interface CatalogControlsProps {
   availableVolumes: number[];

@@ -4,6 +4,7 @@ import Link from "next/link";
 import AddToCartButton from "@/components/product/AddToCartButton/AddToCartButton";
 import RatingBadge from "@/components/reviews/RatingBadge/RatingBadge";
 import type { CatalogView } from "@/lib/catalog/catalogView";
+import { formatVolume } from "@/lib/product/formatVolume";
 import type { IProduct } from "@/types/product";
 import type { RatingSummary } from "@/types/review";
 import { isNewYearSeason } from "@/lib/season";
@@ -24,11 +25,6 @@ interface ProductCardProps {
   isAboveFold?: boolean;
 }
 
-function formatVolume(volumeMl: number): string {
-  const liters = volumeMl / 1000;
-  return `${liters % 1 === 0 ? liters : liters.toFixed(1)} Л`;
-}
-
 export default function ProductCard({
   product,
   view,
@@ -41,7 +37,7 @@ export default function ProductCard({
     <article className={styles.card}>
       <div className={styles.imageWrapper}>
         <span className={styles.volumeSeal}>
-          {formatVolume(product.volumeMl)}
+          {formatVolume(product.volumeMl).toUpperCase()}
         </span>
 
         {/* Позначка лише для товарів у наявності */}

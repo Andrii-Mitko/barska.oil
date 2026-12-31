@@ -45,3 +45,24 @@
     gap: 20px;
   }
 }
+
+/* Зліва з'являється меню каталогу, для карток лишається менше місця */
+@media (min-width: 1024px) {
+  .products {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .products[data-view="large"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .products[data-view="list"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1280px) {
+  .products[data-view="list"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

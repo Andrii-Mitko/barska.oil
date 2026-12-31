@@ -15,6 +15,7 @@ import type { ICategory } from "@/types/category";
 import type { IProduct } from "@/types/product";
 import { getReviewStats } from "@/services/reviews";
 import ProductCard from "@/components/product/ProductCard/ProductCard";
+import CatalogLayout from "@/components/product/CatalogLayout/CatalogLayout";
 import CatalogProducts from "./_components/CatalogProducts/CatalogProducts";
 import styles from "./catalog.module.css";
 
@@ -98,14 +99,12 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
 
   const filter: Record<string, unknown> = {};
 
-  if (categorySlug) {
-    const activeCategory = categories.find(
-      (category) => category.slug === categorySlug,
-    );
+  const activeCategory = categories.find(
+    (category) => category.slug === categorySlug,
+  );
 
-    if (activeCategory) {
-      filter.category = activeCategory._id;
-    }
+  if (activeCategory) {
+    filter.category = activeCategory._id;
   }
 
   // доступні об'єми рахуємо ще без q/sort/volume — тільки для активної категорії
@@ -149,107 +148,115 @@ export default async function CatalogPage({ searchParams }: CatalogPageProps) {
   return (
     <main className={styles.catalog}>
       <div className={styles.container}>
-        <header className={styles.header}>
-          <p className={styles.eyebrow}>БАРСЬКА ОЛІЯ</p>
+        <CatalogLayout
+          currentHref={
+            activeCategory
+              ? `/catalog?category=${activeCategory.slug}`
+              : "/catalog"
+          }
+        >
+          <header className={styles.header}>
+            <p className={styles.eyebrow}>БАРСЬКА ОЛІЯ</p>
 
-          <h1 className={styles.title}>Продукція</h1>
+            <h1 className={styles.title}>Продукція</h1>
 
-          <p className={styles.description}>
-            Соняшникова олія власного виробництва та додаткова продукція.
-          </p>
-        </header>
+            <p className={styles.description}>
+              Соняшникова олія власного виробництва та додаткова продукція.
+            </p>
+          </header>
 
-        <section className={styles.oilCatalog}>
-          <div className={styles.oilHeader}>
-            <p className={styles.oilEyebrow}>ОСНОВНА ПРОДУКЦІЯ</p>
+          <section className={styles.oilCatalog}>
+            <div className={styles.oilHeader}>
+              <p className={styles.oilEyebrow}>ОСНОВНА ПРОДУКЦІЯ</p>
 
-            <h2 className={styles.oilTitle}>Соняшникова олія</h2>
-          </div>
+              <h2 className={styles.oilTitle}>Соняшникова олія</h2>
+            </div>
 
-          <nav
-            className={styles.categories}
-            aria-label="Категорії соняшникової олії"
-          >
-            <Link
-              href={buildCategoryHref()}
-              scroll={false}
-              className={
-                !categorySlug ? styles.activeCategory : styles.category
-              }
+            <nav
+              className={styles.categories}
+              aria-label="Категорії соняшникової олії"
             >
-              Всі
-            </Link>
-
-            {categories.map((category) => (
               <Link
-                key={category.slug}
-                href={buildCategoryHref(category.slug)}
+                href={buildCategoryHref()}
                 scroll={false}
                 className={
-                  categorySlug === category.slug
-                    ? styles.activeCategory
-                    : styles.category
+                  !categorySlug ? styles.activeCategory : styles.category
                 }
               >
-                {category.name}
+                Всі
               </Link>
-            ))}
-          </nav>
 
-          <Suspense fallback={null}>
-            <CatalogProducts
-              initialView={view}
-              availableVolumes={availableVolumes}
-              emptyText={
-                q
-                  ? "За цим запитом нічого не знайдено."
-                  : "Товарів у цій категорії поки немає."
-              }
-            >
-              {products.map((product, index) => (
-                <ProductCard
-                  key={product._id}
-                  product={product}
-                  view={view}
-                  rating={byProduct[product.slug]}
-                  isAboveFold={index < ABOVE_FOLD_CARDS}
-                />
+              {categories.map((category) => (
+                <Link
+                  key={category.slug}
+                  href={buildCategoryHref(category.slug)}
+                  scroll={false}
+                  className={
+                    categorySlug === category.slug
+                      ? styles.activeCategory
+                      : styles.category
+                  }
+                >
+                  {category.name}
+                </Link>
               ))}
-            </CatalogProducts>
-          </Suspense>
-        </section>
+            </nav>
 
-        <section className={styles.otherProducts}>
-          <h2 className={styles.oilTitle}>Інша продукція</h2>
+            <Suspense fallback={null}>
+              <CatalogProducts
+                initialView={view}
+                availableVolumes={availableVolumes}
+                emptyText={
+                  q
+                    ? "За цим запитом нічого не знайдено."
+                    : "Товарів у цій категорії поки немає."
+                }
+              >
+                {products.map((product, index) => (
+                  <ProductCard
+                    key={product._id}
+                    product={product}
+                    view={view}
+                    rating={byProduct[product.slug]}
+                    isAboveFold={index < ABOVE_FOLD_CARDS}
+                  />
+                ))}
+              </CatalogProducts>
+            </Suspense>
+          </section>
 
-          <div className={styles.productTypes}>
-            <Link href="/makukha" className={styles.productType}>
-              <span className={styles.productTypeIcon}>🌻</span>
+          <section className={styles.otherProducts}>
+            <h2 className={styles.oilTitle}>Інша продукція</h2>
 
-              <span>
-                <strong className={styles.productTypeTitle}>
-                  Соняшникова макуха
-                </strong>
+            <div className={styles.productTypes}>
+              <Link href="/makukha" className={styles.productType}>
+                <span className={styles.productTypeIcon}>🌻</span>
 
-                <span className={styles.productTypeDescription}>
-                  Корм власного виробництва
+                <span>
+                  <strong className={styles.productTypeTitle}>
+                    Соняшникова макуха
+                  </strong>
+
+                  <span className={styles.productTypeDescription}>
+                    Корм власного виробництва
+                  </span>
                 </span>
-              </span>
-            </Link>
+              </Link>
 
-            <Link href="/feed" className={styles.productType}>
-              <span className={styles.productTypeIcon}>🌾</span>
+              <Link href="/feed" className={styles.productType}>
+                <span className={styles.productTypeIcon}>🌾</span>
 
-              <span>
-                <strong className={styles.productTypeTitle}>Комбікорм</strong>
+                <span>
+                  <strong className={styles.productTypeTitle}>Комбікорм</strong>
 
-                <span className={styles.productTypeDescription}>
-                  Кормові суміші для тварин та птиці
+                  <span className={styles.productTypeDescription}>
+                    Кормові суміші для тварин та птиці
+                  </span>
                 </span>
-              </span>
-            </Link>
-          </div>
-        </section>
+              </Link>
+            </div>
+          </section>
+        </CatalogLayout>
       </div>
     </main>
   );
